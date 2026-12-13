@@ -1,0 +1,35 @@
+{
+  "name": "larpbook-hider",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ultra-lightweight Facebook post filter by keywords, phrases, and regex.",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox --mv3",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox --mv3",
+    "postinstall": "wxt prepare",
+    "typecheck": "wxt prepare && tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wxt-dev/storage": "^1.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@wxt-dev/module-svelte": "^2.0.0",
+    "happy-dom": "^17.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "wxt": "^0.21.0"
+  }
+}

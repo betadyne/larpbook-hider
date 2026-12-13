@@ -1,0 +1,13 @@
+node_modules/
+.output/
+.wxt/
+dist/
+coverage/
+.env
+.env.*
+*.log
+.DS_Store
+/docs/
+ARCHITECTURE.md
+PRD.md
+TASKS.md

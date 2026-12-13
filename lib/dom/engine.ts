@@ -85,6 +85,7 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
 
   const createRevealHandler = (container: Element, identityKey: string) => () => {
     revealedPosts.set(container, identityKey);
+    processedSignatures.delete(container);
     restoreContainer(container, hiddenMatches);
     reconcileCount();
   };
@@ -106,15 +107,20 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
 
     const normalizedText = extractPostText(container);
     const sig = computeTextSignature(normalizedText);
-    const identityKey = getPostIdentityKey(container, normalizedText, sig);
+    const hasRevealRecord = revealedPosts.has(container);
 
-    if (revealedPosts.get(container) === identityKey) {
-      restoreContainer(container, hiddenMatches);
+    if (!hasRevealRecord && processedSignatures.get(container) === sig) {
       return;
     }
 
-    if (processedSignatures.get(container) === sig) {
-      return;
+    let identityKey: string | null = null;
+    if (hasRevealRecord) {
+      identityKey = getPostIdentityKey(container, normalizedText, sig);
+      if (revealedPosts.get(container) === identityKey) {
+        restoreContainer(container, hiddenMatches);
+        return;
+      }
+      revealedPosts.delete(container);
     }
 
     const match = matcher.matchNormalized(normalizedText, scope, Date.now());
@@ -125,7 +131,8 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       return;
     }
 
-    const onReveal = createRevealHandler(container, identityKey);
+    const revealKey = identityKey ?? getPostIdentityKey(container, normalizedText, sig);
+    const onReveal = createRevealHandler(container, revealKey);
     if (scope === 'direct') {
       applyDirectOverlay(container, match, hiddenMatches, onReveal);
     } else {
@@ -241,17 +248,22 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
         }
       }
 
-      let hasNonUiAddition = false;
+      let hasNonUiElementAddition = false;
+      let hasTextAddition = false;
       for (const added of mutation.addedNodes) {
         if (added instanceof Element && !isUiElement(added)) {
           pendingNodes.add(added);
-          hasNonUiAddition = true;
+          hasNonUiElementAddition = true;
         } else if (added.nodeType === Node.TEXT_NODE) {
-          hasNonUiAddition = true;
+          hasTextAddition = true;
         }
       }
 
-      if (hasNonUiAddition && mutation.target instanceof Element) {
+      if (
+        mutation.target instanceof Element &&
+        (hasTextAddition ||
+          (hasNonUiElementAddition && resolvePostContainer(mutation.target) !== null))
+      ) {
         pendingNodes.add(mutation.target);
       }
     }
@@ -261,7 +273,6 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
     }
   });
 
-  // Initial scan before attaching observers
   scanAllContainers();
   scheduleNextExpiration();
 

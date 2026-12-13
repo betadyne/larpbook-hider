@@ -114,7 +114,6 @@ describe('DOM text extractor', () => {
     const text1 = extractPostText(post);
     const id1 = getPostIdentityKey(post, text1, computeTextSignature(text1));
 
-    // Appending a nested comment must not change the post's identity key
     const comment = document.createElement('div');
     comment.setAttribute('role', 'article');
     const commentLink = document.createElement('a');
@@ -126,11 +125,23 @@ describe('DOM text extractor', () => {
     const id2 = getPostIdentityKey(post, text2, computeTextSignature(text2));
     expect(id2).toBe(id1);
 
-    // Recycling the same DOM element for a different post changes its identity key
     link.setAttribute('href', '/groups/123/posts/1000/');
     body.textContent = 'Different recycled post';
     const text3 = extractPostText(post);
     const id3 = getPostIdentityKey(post, text3, computeTextSignature(text3));
     expect(id3).not.toBe(id1);
+  });
+
+  it('ignores non-direct links like /search/posts/ when resolving post identity key', () => {
+    const post = document.createElement('div');
+    post.setAttribute('role', 'article');
+    const searchLink = document.createElement('a');
+    searchLink.setAttribute('href', '/search/posts/?q=spoiler');
+    searchLink.textContent = 'Search link';
+    post.append(searchLink);
+
+    const text = extractPostText(post);
+    const sig = computeTextSignature(text);
+    expect(getPostIdentityKey(post, text, sig)).toBe(`sig:${sig}:${text.slice(0, 48)}`);
   });
 });

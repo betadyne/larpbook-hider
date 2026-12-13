@@ -1,5 +1,6 @@
 import { normalizeText, truncateCodePoints } from '../matcher/normalizer';
 import { MAX_SCAN_CODE_POINTS } from '../types';
+import { resolveUrlScope } from './scope';
 
 const EXCLUDED_TAGS = new Set([
   'FORM',
@@ -42,8 +43,6 @@ const BLOCK_TAGS = new Set([
 ]);
 
 const EMOJI_PICTOGRAPH_RE = /\p{Extended_Pictographic}/u;
-const PERMALINK_HREF_RE =
-  /\/(?:posts|permalink|permalink\.php|story\.php|photo(?:\.php)?|share\/[pv])\b|[?&](?:story_fbid|fbid|pfbid|multi_permalinks)=/i;
 const TRACKING_PARAM_PREFIXES = ['__cft__', '__tn__', 'ref', 'mibextid', 'comment_id'] as const;
 
 const RAW_SCAN_CHAR_LIMIT = MAX_SCAN_CODE_POINTS * 4;
@@ -142,14 +141,18 @@ export function computeTextSignature(normalizedText: string): number {
 }
 
 function canonicalizePermalink(rawHref: string): string | null {
-  if (!PERMALINK_HREF_RE.test(rawHref)) {
-    return null;
-  }
   let parsed: URL;
   try {
     parsed = new URL(rawHref, 'https://www.facebook.com');
   } catch {
     // Ignore malformed href attributes on post anchors.
+    return null;
+  }
+
+  if (
+    (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+    resolveUrlScope(parsed.href) !== 'direct'
+  ) {
     return null;
   }
 

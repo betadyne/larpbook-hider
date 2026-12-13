@@ -260,7 +260,6 @@ describe('storage layer', () => {
       const blocked = await quickAddRule('SPOILER', now);
       expect(blocked).toMatchObject({ ok: false, code: 'DUPLICATE_RULE' });
 
-      // Reactivates an expired rule preserving comments scope if present
       await fakeBrowser.storage.local.set({
         rules: [
           makeStoredRule({
@@ -282,6 +281,28 @@ describe('storage layer', () => {
         expect(reactivated.rule.expiresAt).toBeNull();
         expect(reactivated.rule.scopes).toEqual(['home', 'groups', 'search', 'direct', 'comments']);
       }
+
+      await fakeBrowser.storage.local.set({
+        rules: [
+          makeStoredRule({
+            id: 'exp-before-active',
+            pattern: 'spoiler',
+            enabled: false,
+            expiresAt: now - 500,
+          }),
+          makeStoredRule({
+            id: 'active-after-exp',
+            pattern: 'spoiler',
+            enabled: true,
+            expiresAt: null,
+          }),
+        ],
+      });
+
+      const duplicateEvenWithPriorExpired = await quickAddRule('spoiler', now);
+      expect(duplicateEvenWithPriorExpired).toMatchObject({ ok: false, code: 'DUPLICATE_RULE' });
+      const storedAfterQuickAdd = await getRules();
+      expect(storedAfterQuickAdd.filter((r) => r.enabled)).toHaveLength(1);
     });
 
     it('updates rules without self-duplicate conflict, preserves comments scope, and rejects unknown ids', async () => {
@@ -346,7 +367,6 @@ describe('storage layer', () => {
         expect(reEnabled.rule.expiresAt).toBeNull();
       }
 
-      // Now add another expired rule with same pattern, add active duplicate, and confirm re-enable fails
       await fakeBrowser.storage.local.set({
         rules: [
           makeStoredRule({ id: 'active-1', pattern: 'leak', enabled: true, expiresAt: null }),
@@ -476,7 +496,6 @@ describe('storage layer', () => {
         ),
       ).toMatchObject({ ok: false, code: 'INVALID_RULE' });
 
-      // Storage remains completely untouched after failed imports
       expect(await getRules()).toEqual([initialRule]);
     });
 
@@ -567,6 +586,29 @@ describe('storage layer', () => {
       const result = await importBackupJson(payload, 'merge');
       expect(result).toMatchObject({ ok: false, code: 'MAX_RULES_EXCEEDED' });
       expect(await getRules()).toHaveLength(MAX_RULES);
+    });
+
+    it('skips duplicate expired rules when merging the same backup twice', async () => {
+      const now = 1_700_000_000_000;
+      const payload = JSON.stringify({
+        schemaVersion: 1,
+        exportedAt: now,
+        rules: [
+          makeStoredRule({
+            id: 'exp-backup',
+            pattern: 'old-drama',
+            enabled: false,
+            expiresAt: now - 1000,
+          }),
+        ],
+      });
+
+      const first = await importBackupJson(payload, 'merge', now);
+      expect(first).toMatchObject({ ok: true, importedCount: 1, skippedDuplicates: 0 });
+
+      const second = await importBackupJson(payload, 'merge', now);
+      expect(second).toMatchObject({ ok: true, importedCount: 0, skippedDuplicates: 1 });
+      expect(await getRules()).toHaveLength(1);
     });
   });
 });

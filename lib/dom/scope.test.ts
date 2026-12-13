@@ -35,6 +35,7 @@ describe('scope detection', () => {
         'https://www.facebook.com/groups/12345/posts/67890',
         'https://www.facebook.com/groups/12345/permalink/67890/',
         'https://www.facebook.com/somepage/posts/pfbid0123456',
+        'https://www.facebook.com/MyPage/posts/my-headline-slug/12345',
         'https://www.facebook.com/permalink.php?story_fbid=111&id=222',
         'https://www.facebook.com/story.php?story_fbid=111&id=222',
         'https://www.facebook.com/photo?fbid=123',
@@ -147,10 +148,22 @@ describe('scope detection', () => {
       editArticle.setAttribute('role', 'article');
       editDialog.append(heading, editArticle);
 
+      const curlyDialog = document.createElement('div');
+      curlyDialog.setAttribute('role', 'dialog');
+      const curlyBox = document.createElement('div');
+      curlyBox.setAttribute('contenteditable', 'true');
+      curlyBox.setAttribute('role', 'textbox');
+      curlyBox.setAttribute('aria-label', 'What\u2019s on your mind?');
+      const curlyPreview = document.createElement('div');
+      curlyPreview.setAttribute('role', 'article');
+      curlyDialog.append(curlyBox, curlyPreview);
+
       expect(isComposerDialog(createDialog)).toBe(true);
       expect(isQualifyingPostModal(createDialog)).toBe(false);
       expect(isComposerDialog(editDialog)).toBe(true);
       expect(isQualifyingPostModal(editDialog)).toBe(false);
+      expect(isComposerDialog(curlyDialog)).toBe(true);
+      expect(isQualifyingPostModal(curlyDialog)).toBe(false);
     });
 
     it('excludes non-post dialogs lacking a top-level post article', () => {
@@ -194,6 +207,11 @@ describe('scope detection', () => {
       expect(resolvePostContainer(postBody)).toBe(post);
       expect(resolvePostContainer(orphanComment)).toBeNull();
       expect(findPostContainers(document)).toEqual([post]);
+
+      const detachedPost = document.createElement('div');
+      detachedPost.setAttribute('role', 'article');
+      expect(isCommentArticle(detachedPost)).toBe(false);
+      expect(isTopLevelPostContainer(detachedPost)).toBe(true);
     });
 
     it('resolves qualifying post modals as direct even over home or search URLs', () => {

@@ -20,8 +20,8 @@ const GROUP_ADMIN_QUEUE_RE =
   /^\/groups\/[^/]+\/(?:pending|reported|spam|scheduled|moderation|member-reported|admin_activities|queue)(?:\/|$)/i;
 
 const DIRECT_PATH_PATTERNS = [
-  /^\/groups\/[^/]+\/(?:posts|permalink)\/[^/]+$/i,
-  /^\/[^/]+\/posts\/[^/]+$/i,
+  /^\/groups\/[^/]+\/(?:posts|permalink)\/[^/]+(?:\/|$)/i,
+  /^\/[^/]+\/posts\/[^/]+(?:\/|$)/i,
   /^\/(?:permalink\.php|story\.php|photo(?:\.php)?)$/i,
   /^\/share\/(?:p|v)\/[^/]+$/i,
 ] as const;
@@ -30,7 +30,7 @@ const DIRECT_QUERY_PARAMS = ['story_fbid', 'fbid', 'pfbid', 'multi_permalinks'] 
 
 const COMPOSER_ARIA_RE = /\b(?:create|edit)\s+post\b/i;
 const COMPOSER_HEADING_RE = /^(?:create|edit)\s+post$/i;
-const COMPOSER_TEXTBOX_RE = /what's on your mind|write a post|create a public post/i;
+const COMPOSER_TEXTBOX_RE = /what['\u2019]s on your mind|write a post|create a public post/i;
 const COMMENT_ARIA_RE = /^(?:comment|reply)\s+by\b/i;
 
 function normalizePathname(pathname: string): string {
@@ -119,7 +119,7 @@ export function isComposerDialog(dialog: Element): boolean {
 }
 
 export function isCommentArticle(article: Element): boolean {
-  if (article.parentElement?.closest('[role="article"]') !== null) {
+  if (article.parentElement?.closest('[role="article"]')) {
     return true;
   }
   const ariaLabel = article.getAttribute('aria-label')?.trim() ?? '';

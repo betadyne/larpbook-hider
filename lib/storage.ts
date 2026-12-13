@@ -253,18 +253,20 @@ export async function quickAddRule(
   };
 
   const candidateSig = getRuleMatchSignature(candidate);
-  const matchingIndex = rules.findIndex((rule) => getRuleMatchSignature(rule) === candidateSig);
+  const hasActiveMatch = rules.some(
+    (rule) => getRuleMatchSignature(rule) === candidateSig && getRuleStatus(rule, now) === 'active',
+  );
+  if (hasActiveMatch) {
+    return {
+      ok: false,
+      code: 'DUPLICATE_RULE',
+      message: 'This keyword is already active.',
+    };
+  }
 
+  const matchingIndex = rules.findIndex((rule) => getRuleMatchSignature(rule) === candidateSig);
   if (matchingIndex !== -1) {
     const existing = rules[matchingIndex];
-    if (existing && getRuleStatus(existing, now) === 'active') {
-      return {
-        ok: false,
-        code: 'DUPLICATE_RULE',
-        message: 'This keyword is already active.',
-      };
-    }
-
     if (existing) {
       const reactivated: MuteRule = {
         ...existing,
@@ -698,7 +700,16 @@ export async function importBackupJson(
   let regeneratedIds = 0;
 
   for (const rule of payload.rules) {
-    if (findDuplicateRule(rule, merged, now)) {
+    const incomingSig = getRuleMatchSignature(rule);
+    const isDuplicateExpired =
+      isRuleExpired(rule, now) &&
+      merged.some(
+        (existingRule) =>
+          isRuleExpired(existingRule, now) &&
+          getRuleMatchSignature(existingRule) === incomingSig &&
+          hasOverlappingActiveScope(existingRule.scopes, rule.scopes),
+      );
+    if (findDuplicateRule(rule, merged, now) || isDuplicateExpired) {
       skippedDuplicates += 1;
       continue;
     }

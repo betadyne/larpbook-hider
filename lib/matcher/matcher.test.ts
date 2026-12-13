@@ -131,11 +131,14 @@ describe('validator', () => {
         '((a+))+',
         '(a{1,5})+',
         '(a|a)+',
+        '((a|a))+',
+        '((a|aa))+',
         '(foo|bar)*',
         '(foo)\\1',
         '(?<x>a)\\k<x>',
         '.*.*.*x',
         '.+.+.+y',
+        '[^]+[^]+[^]+x',
         'a{101}',
         'a{1,200}',
       ];
@@ -281,7 +284,6 @@ describe('compileMatcher', () => {
       pattern: '#spoiler',
     });
 
-    // Intra-word apostrophes join letters, while outer quotes are boundaries
     expect(matcher.match("we can't go", 'home')).toEqual({
       ruleId: 'cant',
       pattern: "can't",

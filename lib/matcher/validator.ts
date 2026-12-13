@@ -70,6 +70,7 @@ function skipCharClass(
     if (ch === ']') {
       const body = source.slice(contentStart, i);
       const isWildcard =
+        body === '^' ||
         body === '\\s\\S' ||
         body === '\\S\\s' ||
         body === '\\w\\W' ||
@@ -220,6 +221,18 @@ function hasUnsafeRegexConstruct(source: string): boolean {
       const frame = groupStack.pop();
       i += 1;
       const q = parseQuantifier(source, i);
+      const propagateFrameToParent = () => {
+        const parent = groupStack[groupStack.length - 1];
+        if (!parent || !frame) {
+          return;
+        }
+        if (frame.hasInnerRepeat) {
+          parent.hasInnerRepeat = true;
+        }
+        if (frame.hasAlternation) {
+          parent.hasAlternation = true;
+        }
+      };
       if (q) {
         if (q.excessiveBound) {
           return true;
@@ -229,12 +242,12 @@ function hasUnsafeRegexConstruct(source: string): boolean {
             return true;
           }
           markRepeatInCurrentGroup();
-        } else if (frame?.hasInnerRepeat) {
-          markRepeatInCurrentGroup();
+        } else {
+          propagateFrameToParent();
         }
         i = q.nextIndex;
-      } else if (frame?.hasInnerRepeat) {
-        markRepeatInCurrentGroup();
+      } else {
+        propagateFrameToParent();
       }
       continue;
     } else {

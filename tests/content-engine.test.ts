@@ -89,7 +89,6 @@ describe('content script engine', () => {
 
     await startContentEngine(ctx);
 
-    // 1. Lazy-loaded skeleton (empty at first, then populated)
     const skeleton = document.createElement('div');
     skeleton.setAttribute('role', 'article');
     feed.append(skeleton);
@@ -103,7 +102,6 @@ describe('content script engine', () => {
     expect(skeleton.getAttribute('data-lbh')).toBe('hidden');
     expect(countHiddenContainers(document)).toBe(1);
 
-    // 2. React in-place Text node update (characterData)
     const livePost = document.createElement('div');
     livePost.setAttribute('role', 'article');
     const textNode = document.createTextNode('Initial clean text');
@@ -117,11 +115,35 @@ describe('content script engine', () => {
     expect(livePost.getAttribute('data-lbh')).toBe('hidden');
     expect(countHiddenContainers(document)).toBe(2);
 
-    // 3. Virtualization unmount decrements live count
     skeleton.remove();
     await flushDomAndRaf();
     expect(countHiddenContainers(document)).toBe(1);
     expect(sendMessageSpy).toHaveBeenLastCalledWith({ type: 'UPDATE_COUNT', count: 1 });
+  });
+
+  it('does not re-scan unchanged sibling posts when a new post is appended to the feed', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r1', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    const feed = document.createElement('div');
+    feed.setAttribute('role', 'feed');
+    const existingPost = createFeedPost('Friendly cat photo', '/groups/1/posts/10/');
+    feed.append(existingPost);
+    document.body.append(feed);
+
+    await startContentEngine(ctx);
+
+    const firstChildSpy = vi.spyOn(existingPost, 'firstChild', 'get');
+    const anchorQuerySpy = vi.spyOn(existingPost, 'querySelectorAll');
+
+    feed.append(createFeedPost('Brand new spoiler post', '/groups/1/posts/20/'));
+    await flushDomAndRaf();
+
+    expect(firstChildSpy).not.toHaveBeenCalled();
+    expect(anchorQuerySpy).not.toHaveBeenCalled();
+    expect(countHiddenContainers(document)).toBe(1);
   });
 
   it('keeps Show and See anyway reveals across comment loads while evaluating recycled DOM nodes', async () => {
@@ -147,7 +169,6 @@ describe('content script engine', () => {
     expect(modalPost.hasAttribute('data-lbh')).toBe(false);
     expect(countHiddenContainers(document)).toBe(0);
 
-    // Appending a comment inside the revealed post must not re-hide it
     const comment = document.createElement('div');
     comment.setAttribute('role', 'article');
     comment.textContent = 'Comment text';
@@ -155,7 +176,6 @@ describe('content script engine', () => {
     await flushDomAndRaf();
     expect(modalPost.hasAttribute('data-lbh')).toBe(false);
 
-    // Recycling the same DOM element for a different post must re-evaluate it
     const anchor = modalPost.querySelector('a');
     anchor?.setAttribute('href', '/groups/1/posts/202/');
     const textEl = modalPost.querySelector('div');
@@ -165,6 +185,34 @@ describe('content script engine', () => {
     await flushDomAndRaf();
     expect(modalPost.getAttribute('data-lbh')).toBe('overlay');
     expect(countHiddenContainers(document)).toBe(1);
+  });
+
+  it('re-hides a recycled post with identical text when its permalink changes after reveal', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r1', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'placeholder' } satisfies ExtensionSettings,
+    });
+
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const modalPost = createFeedPost('Spoiler', '/groups/1/posts/101/');
+    dialog.append(modalPost);
+    document.body.append(dialog);
+
+    await startContentEngine(ctx);
+    const seeAnywayBtn = modalPost.querySelector(
+      '[data-lbh-ui="overlay"] button',
+    ) as HTMLButtonElement;
+    seeAnywayBtn.click();
+    expect(modalPost.hasAttribute('data-lbh')).toBe(false);
+
+    const anchor = modalPost.querySelector('a');
+    anchor?.setAttribute('href', '/groups/1/posts/202/');
+    const marker = document.createElement('span');
+    modalPost.append(marker);
+    await flushDomAndRaf();
+
+    expect(modalPost.getAttribute('data-lbh')).toBe('overlay');
   });
 
   it('reacts live to storage changes for rules, globalEnabled, and hideMode', async () => {
@@ -178,14 +226,12 @@ describe('content script engine', () => {
     await startContentEngine(ctx);
     expect(post.hasAttribute('data-lbh')).toBe(false);
 
-    // Adding a rule hides mounted post without page reload
     await fakeBrowser.storage.local.set({
       rules: [makeRule({ id: 'r1', pattern: 'spoiler' })],
     });
     await flushDomAndRaf();
     expect(post.getAttribute('data-lbh')).toBe('hidden');
 
-    // Switching hideMode live replaces hidden state with placeholder banner
     await fakeBrowser.storage.local.set({
       settings: { globalEnabled: true, hideMode: 'placeholder' } satisfies ExtensionSettings,
     });
@@ -193,7 +239,6 @@ describe('content script engine', () => {
     expect(post.getAttribute('data-lbh')).toBe('placeholder');
     expect(post.querySelectorAll('[data-lbh-ui="banner"]')).toHaveLength(1);
 
-    // Turning globalEnabled off restores immediately and emits 0
     await fakeBrowser.storage.local.set({
       settings: { globalEnabled: false, hideMode: 'placeholder' } satisfies ExtensionSettings,
     });
@@ -233,7 +278,6 @@ describe('content script engine', () => {
     await startContentEngine(ctx);
     expect(post.getAttribute('data-lbh')).toBe('hidden');
 
-    // Navigate SPA to /reel/123 (non-MVP null scope) and advance WXT location watcher interval
     window.history.replaceState(null, '', '/reel/123');
     await vi.advanceTimersByTimeAsync(1100);
 
@@ -256,7 +300,6 @@ describe('content script engine', () => {
     });
     expect(captured).toEqual({ count: 2 });
 
-    // Invalidate context and confirm future storage writes or DOM changes do not run
     ctx.notifyInvalidated();
     const post3 = createFeedPost('Three spoiler');
     document.body.append(post3);

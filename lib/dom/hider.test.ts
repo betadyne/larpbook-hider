@@ -49,7 +49,6 @@ describe('DOM hider and overlays', () => {
       onReveal,
     );
 
-    // Banner is inside the post container, never a stray sibling inside [role="feed"]
     expect(feed.children).toHaveLength(1);
     expect(post.getAttribute('data-lbh')).toBe('placeholder');
 
@@ -60,7 +59,6 @@ describe('DOM hider and overlays', () => {
     const button = banner?.querySelector('button[type="button"]') as HTMLButtonElement | null;
     expect(button?.textContent).toBe('Show');
 
-    // Re-applying with an updated pattern updates text without duplicating banners
     applyFeedHide(
       post,
       { ruleId: 'r1', pattern: 'updated' },

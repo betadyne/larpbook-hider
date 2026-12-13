@@ -82,7 +82,7 @@
 }
 
 .lbh-btn:hover {
-  filter: brightness(0.95);
+  opacity: 0.9;
 }
 
 .lbh-btn:focus-visible {

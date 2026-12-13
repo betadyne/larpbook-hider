@@ -12,32 +12,25 @@ function removeDirectUiNodes(container: Element): void {
   }
 }
 
-function createActionCard(
-  uiKind: 'banner' | 'overlay',
-  className: string,
-  messageText: string,
-  buttonText: string,
-  buttonClassName: string,
-  onReveal: () => void,
-): HTMLElement {
-  const wrapper = document.createElement('div');
-  wrapper.dataset.lbhUi = uiKind;
-  wrapper.className = className;
-  wrapper.setAttribute('role', 'region');
-  wrapper.setAttribute('aria-label', 'Hidden post');
+function createPlaceholderBanner(pattern: string, onReveal: () => void): HTMLElement {
+  const banner = document.createElement('div');
+  banner.dataset.lbhUi = 'banner';
+  banner.className = 'lbh-banner';
+  banner.setAttribute('role', 'region');
+  banner.setAttribute('aria-label', 'Hidden post');
 
   const label = document.createElement('span');
-  label.className = uiKind === 'overlay' ? 'lbh-overlay-message' : 'lbh-banner-message';
-  label.textContent = messageText;
+  label.className = 'lbh-banner-message';
+  label.textContent = `Post hidden (matched: ${pattern})`;
 
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = buttonClassName;
-  button.textContent = buttonText;
+  button.className = 'lbh-btn';
+  button.textContent = 'Show';
   button.addEventListener('click', onReveal, { once: true });
 
-  wrapper.append(label, button);
-  return wrapper;
+  banner.append(label, button);
+  return banner;
 }
 
 export function applyFeedHide(
@@ -57,15 +50,7 @@ export function applyFeedHide(
 
   container.setAttribute('data-lbh', 'placeholder');
   removeDirectUiNodes(container);
-  const banner = createActionCard(
-    'banner',
-    'lbh-banner',
-    `Post hidden (matched: ${match.pattern})`,
-    'Show',
-    'lbh-btn',
-    onReveal,
-  );
-  container.append(banner);
+  container.append(createPlaceholderBanner(match.pattern, onReveal));
 }
 
 export function applyDirectOverlay(

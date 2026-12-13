@@ -1,3 +1,97 @@
 [data-lbh="hidden"] {
   display: none !important;
 }
+
+[data-lbh="placeholder"] > :not([data-lbh-ui]),
+[data-lbh="overlay"] > :not([data-lbh-ui]) {
+  display: none !important;
+}
+
+.lbh-banner {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid var(--divider, light-dark(#ced0d4, #3e4042));
+  background: var(--card-background, light-dark(#ffffff, #242526));
+  color: var(--secondary-text, light-dark(#65676b, #b0b3b8));
+  color-scheme: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lbh-banner-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lbh-overlay {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px;
+  color-scheme: inherit;
+}
+
+.lbh-overlay-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--divider, light-dark(#ced0d4, #3e4042));
+  background: var(--card-background, light-dark(#ffffff, #242526));
+  color: var(--primary-text, light-dark(#050505, #e4e6eb));
+  text-align: center;
+  font-family: inherit;
+}
+
+.lbh-overlay-message {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lbh-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--divider, light-dark(#ced0d4, #3e4042));
+  background: var(--secondary-button-background, light-dark(#e4e6eb, #3a3b3c));
+  color: var(--primary-text, light-dark(#050505, #e4e6eb));
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.lbh-btn:hover {
+  filter: brightness(0.95);
+}
+
+.lbh-btn:focus-visible {
+  outline: 2px solid var(--accent, light-dark(#0866ff, #4599ff));
+  outline-offset: 2px;
+}
+
+.lbh-btn-primary {
+  border-color: transparent;
+  background: var(--primary-button-background, #0866ff);
+  color: var(--primary-button-text, #ffffff);
+}

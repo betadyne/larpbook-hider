@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  findPostContainers,
+  isCommentArticle,
+  isComposerDialog,
+  isQualifyingPostModal,
+  isTopLevelPostContainer,
+  resolveElementScope,
+  resolvePostContainer,
+  resolveUrlScope,
+} from './scope';
+
+describe('scope detection', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  describe('resolveUrlScope', () => {
+    it('classifies search routes as search even on posts, photos, and videos tabs', () => {
+      const searchUrls = [
+        'https://www.facebook.com/search',
+        'https://www.facebook.com/search/',
+        'https://www.facebook.com/search/posts/?q=spoiler',
+        'https://www.facebook.com/search/photos/?q=cat',
+        'https://www.facebook.com/search/videos/?q=trailer',
+        'https://www.facebook.com/search/top/?q=news',
+      ];
+      for (const url of searchUrls) {
+        expect(resolveUrlScope(url), url).toBe('search');
+      }
+    });
+
+    it('classifies single-post permalinks as direct before generic groups', () => {
+      const directUrls = [
+        'https://www.facebook.com/groups/12345/posts/67890',
+        'https://www.facebook.com/groups/12345/permalink/67890/',
+        'https://www.facebook.com/somepage/posts/pfbid0123456',
+        'https://www.facebook.com/permalink.php?story_fbid=111&id=222',
+        'https://www.facebook.com/story.php?story_fbid=111&id=222',
+        'https://www.facebook.com/photo?fbid=123',
+        'https://www.facebook.com/photo.php?fbid=123',
+        'https://www.facebook.com/share/p/abc123/',
+        'https://www.facebook.com/share/v/xyz789/',
+        'https://www.facebook.com/groups/12345/?multi_permalinks=999',
+        'https://www.facebook.com/?pfbid=abc123',
+      ];
+      for (const url of directUrls) {
+        expect(resolveUrlScope(url), url).toBe('direct');
+      }
+    });
+
+    it('does not misclassify page or group gallery tabs as direct', () => {
+      expect(resolveUrlScope('https://www.facebook.com/somepage/photos/')).toBeNull();
+      expect(resolveUrlScope('https://www.facebook.com/somepage/videos/')).toBeNull();
+      expect(resolveUrlScope('https://www.facebook.com/groups/12345/videos/')).toBe('groups');
+    });
+
+    it('classifies group feeds as groups and skips group admin moderation queues', () => {
+      expect(resolveUrlScope('https://www.facebook.com/groups')).toBe('groups');
+      expect(resolveUrlScope('https://www.facebook.com/groups/')).toBe('groups');
+      expect(resolveUrlScope('https://www.facebook.com/groups/12345')).toBe('groups');
+      expect(resolveUrlScope('https://www.facebook.com/groups/feed/')).toBe('groups');
+
+      const adminQueues = [
+        'https://www.facebook.com/groups/12345/pending',
+        'https://www.facebook.com/groups/12345/reported/',
+        'https://www.facebook.com/groups/12345/spam',
+        'https://www.facebook.com/groups/12345/scheduled',
+        'https://www.facebook.com/groups/12345/moderation',
+        'https://www.facebook.com/groups/12345/member-reported',
+        'https://www.facebook.com/groups/12345/admin_activities',
+        'https://www.facebook.com/groups/12345/queue',
+      ];
+      for (const url of adminQueues) {
+        expect(resolveUrlScope(url), url).toBeNull();
+      }
+    });
+
+    it('classifies home routes as home and skips non-MVP routes', () => {
+      for (const url of [
+        'https://www.facebook.com/',
+        'https://web.facebook.com/?sk=h_chr',
+        'https://www.facebook.com/home.php',
+        'https://www.facebook.com/feeds',
+        'https://www.facebook.com/feeds/',
+        'https://www.facebook.com/feeds/friends/',
+      ]) {
+        expect(resolveUrlScope(url), url).toBe('home');
+      }
+
+      for (const url of [
+        'https://www.facebook.com/reel/12345',
+        'https://www.facebook.com/reels/',
+        'https://www.facebook.com/marketplace/item/123',
+        'https://www.facebook.com/messages/t/123',
+        'https://www.facebook.com/settings',
+        'https://www.facebook.com/watch/?v=123',
+        'https://www.facebook.com/notifications',
+        'https://www.facebook.com/friends',
+      ]) {
+        expect(resolveUrlScope(url), url).toBeNull();
+      }
+    });
+  });
+
+  describe('post modal qualification and composer exclusion', () => {
+    it('qualifies a tagged post modal even when a sticky comment textbox sits in the modal footer', () => {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+
+      const post = document.createElement('div');
+      post.setAttribute('role', 'article');
+      post.textContent = 'Tagged post spoiler';
+
+      const footer = document.createElement('div');
+      const commentBox = document.createElement('div');
+      commentBox.setAttribute('contenteditable', 'true');
+      commentBox.setAttribute('role', 'textbox');
+      commentBox.setAttribute('aria-label', 'Write a comment...');
+      footer.append(commentBox);
+
+      dialog.append(post, footer);
+      document.body.append(dialog);
+
+      expect(isComposerDialog(dialog)).toBe(false);
+      expect(isQualifyingPostModal(dialog)).toBe(true);
+    });
+
+    it('excludes Create Post and Edit Post composer dialogs even if quoting a shared post', () => {
+      const createDialog = document.createElement('div');
+      createDialog.setAttribute('role', 'dialog');
+      createDialog.setAttribute('aria-label', 'Create post');
+      const preview = document.createElement('div');
+      preview.setAttribute('role', 'article');
+      preview.textContent = 'Quoted post spoiler';
+      const composerBox = document.createElement('div');
+      composerBox.setAttribute('contenteditable', 'true');
+      composerBox.setAttribute('role', 'textbox');
+      composerBox.setAttribute('aria-label', "What's on your mind?");
+      createDialog.append(composerBox, preview);
+
+      const editDialog = document.createElement('div');
+      editDialog.setAttribute('role', 'dialog');
+      const heading = document.createElement('h2');
+      heading.textContent = 'Edit post';
+      const editArticle = document.createElement('div');
+      editArticle.setAttribute('role', 'article');
+      editDialog.append(heading, editArticle);
+
+      expect(isComposerDialog(createDialog)).toBe(true);
+      expect(isQualifyingPostModal(createDialog)).toBe(false);
+      expect(isComposerDialog(editDialog)).toBe(true);
+      expect(isQualifyingPostModal(editDialog)).toBe(false);
+    });
+
+    it('excludes non-post dialogs lacking a top-level post article', () => {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-label', 'Notifications');
+      dialog.textContent = 'Someone liked your photo';
+
+      expect(isQualifyingPostModal(dialog)).toBe(false);
+    });
+  });
+
+  describe('top-level post containers and element scope resolution', () => {
+    it('excludes nested comment articles and standalone comment-labeled articles', () => {
+      const post = document.createElement('div');
+      post.setAttribute('role', 'article');
+      const postBody = document.createElement('p');
+      postBody.textContent = 'Main post content';
+
+      const comment = document.createElement('div');
+      comment.setAttribute('role', 'article');
+      comment.setAttribute('aria-label', 'Comment by Alice');
+      comment.textContent = 'Nested comment';
+      post.append(postBody, comment);
+
+      const orphanComment = document.createElement('div');
+      orphanComment.setAttribute('role', 'article');
+      orphanComment.setAttribute('aria-label', 'Reply by Bob');
+      orphanComment.textContent = 'Orphan reply';
+
+      document.body.append(post, orphanComment);
+
+      expect(isCommentArticle(post)).toBe(false);
+      expect(isCommentArticle(comment)).toBe(true);
+      expect(isCommentArticle(orphanComment)).toBe(true);
+      expect(isTopLevelPostContainer(post)).toBe(true);
+      expect(isTopLevelPostContainer(comment)).toBe(false);
+      expect(isTopLevelPostContainer(orphanComment)).toBe(false);
+
+      expect(resolvePostContainer(comment)).toBe(post);
+      expect(resolvePostContainer(postBody)).toBe(post);
+      expect(resolvePostContainer(orphanComment)).toBeNull();
+      expect(findPostContainers(document)).toEqual([post]);
+    });
+
+    it('resolves qualifying post modals as direct even over home or search URLs', () => {
+      const feedPost = document.createElement('div');
+      feedPost.setAttribute('role', 'article');
+
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      const modalPost = document.createElement('div');
+      modalPost.setAttribute('role', 'article');
+      dialog.append(modalPost);
+
+      const nonPostDialog = document.createElement('div');
+      nonPostDialog.setAttribute('role', 'dialog');
+      const nonPostText = document.createElement('div');
+      nonPostText.textContent = 'Settings';
+      nonPostDialog.append(nonPostText);
+
+      document.body.append(feedPost, dialog, nonPostDialog);
+
+      expect(resolveElementScope(modalPost, 'https://www.facebook.com/search/posts/?q=x')).toBe(
+        'direct',
+      );
+      expect(resolveElementScope(feedPost, 'https://www.facebook.com/search/posts/?q=x')).toBe(
+        'search',
+      );
+      expect(resolveElementScope(feedPost, 'https://www.facebook.com/reel/999')).toBeNull();
+      expect(resolveElementScope(nonPostDialog, 'https://www.facebook.com/')).toBeNull();
+    });
+  });
+});

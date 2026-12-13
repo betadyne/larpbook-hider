@@ -1,11 +1,10 @@
-import { storage } from '@wxt-dev/storage';
 import { normalizeText } from './matcher/normalizer';
 import { validatePlainPattern, validateRulePattern } from './matcher/validator';
+import { rulesItem, settingsItem } from './storage-items';
 import {
   ACTIVE_MUTE_SCOPES,
   ALL_MUTE_SCOPES,
   CURRENT_EXPORT_SCHEMA_VERSION,
-  DEFAULT_EXTENSION_SETTINGS,
   DURATION_PRESET_MS,
   type DurationPreset,
   type ExportPayload,
@@ -21,15 +20,7 @@ import {
   type ValidationErrorCode,
 } from './types';
 
-export const rulesItem = storage.defineItem<MuteRule[]>('local:rules', {
-  fallback: [],
-  version: 1,
-});
-
-export const settingsItem = storage.defineItem<ExtensionSettings>('local:settings', {
-  fallback: { ...DEFAULT_EXTENSION_SETTINGS },
-  version: 1,
-});
+export { rulesItem, settingsItem };
 
 export type RuleMutationErrorCode =
   | ValidationErrorCode

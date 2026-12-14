@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #00309a;
+    background-image: linear-gradient(to right, #00309a 0%, #00165b 100%);
+    color: #ffffff;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #fffeda;
+    color: #00165b;
+  }
+}
+
+.lbh-popup-bg {
+  background-color: #00309a;
+  background-image: linear-gradient(to right, #00309a 0%, #00165b 100%);
+}
+
+.lbh-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 22px;
+  border: 1px solid #000c2d;
+  border-radius: 9999px;
+  background-color: #17245e;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lbh-switch[data-checked="true"] {
+  background-color: #26873e;
+}
+
+.lbh-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lbh-switch[data-checked="true"] .lbh-switch-thumb {
+  transform: translateX(22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lbh-switch,
+  .lbh-switch-thumb {
+    transition: none;
+  }
+}

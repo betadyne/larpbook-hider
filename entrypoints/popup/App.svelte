@@ -150,15 +150,13 @@
   }
 </script>
 
-<div class="lbh-popup-bg w-[340px] text-white">
-  <header
-    class="flex items-center justify-between gap-3 border-b border-[#000c2d] bg-[#2c45c1] px-4 py-3"
-  >
+<div class="w-[340px] bg-[#1f3a70] text-white">
+  <header class="flex items-center justify-between gap-3 border-b border-[#355187] px-4 py-3.5">
     <div class="flex min-w-0 items-center gap-2.5">
       <img src="/icon/48.png" alt="" width="32" height="32" class="h-8 w-8 shrink-0" />
       <div class="min-w-0">
-        <h1 class="truncate text-[14px] font-bold leading-tight text-white">Larpbook Hider</h1>
-        <p class="mt-0.5 text-[11px] leading-tight text-[#c8d9ff]">
+        <h1 class="truncate text-[14.5px] font-bold leading-tight text-white">Larpbook Hider</h1>
+        <p class="mt-0.5 text-[11.5px] leading-tight text-[#b8cbeb]">
           {globalEnabled ? 'Filtering active' : 'Filtering paused'}
         </p>
       </div>
@@ -174,7 +172,7 @@
       class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
     >
       <span
-        class="text-[11px] font-bold uppercase tracking-wide text-[#e3ecff]"
+        class="font-mono text-[11px] font-medium uppercase tracking-wide text-[#dce8ff]"
         aria-hidden="true"
       >
         {globalEnabled ? 'On' : 'Off'}
@@ -185,28 +183,28 @@
     </button>
   </header>
 
-  <main class="flex flex-col gap-3.5 px-4 py-3.5">
+  <main class="flex flex-col gap-3.5 px-4 py-4">
     <section aria-label="Active tab statistics">
       {#if tabStats.status === 'loading'}
         <div
           aria-busy="true"
-          class="flex min-h-[46px] items-center border border-[#000c2d] bg-[#00144d]/50 px-3 py-2.5 text-[12px] text-[#c8d9ff]"
+          class="flex min-h-[48px] items-center rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] text-[#b8cbeb]"
         >
           Checking active tab...
         </div>
       {:else if tabStats.status === 'connected'}
         <div
-          class="flex items-center justify-between gap-3 border border-[#000c2d] bg-[#00144d]/65 px-3 py-2.5"
+          class="flex items-center justify-between gap-3 rounded-[4px] bg-[#162c58] px-3.5 py-2.5"
         >
-          <span class="text-[12px] font-bold leading-snug text-white">
+          <span class="text-[12.5px] font-medium leading-snug text-[#dce8ff]">
             {globalEnabled ? 'Hidden on this tab' : 'Paused on this tab'}
           </span>
           <output
             aria-live="polite"
             aria-label={`${tabStats.count} ${tabStats.count === 1 ? 'post' : 'posts'} hidden on this tab`}
-            class="shrink-0 text-[22px] font-bold leading-none tabular-nums {globalEnabled
+            class="shrink-0 font-mono text-[22px] font-semibold leading-none tabular-nums {globalEnabled
               ? 'text-white'
-              : 'text-[#9cb6f0]'}"
+              : 'text-[#8faad6]'}"
           >
             {tabStats.count}
           </output>
@@ -214,26 +212,26 @@
       {:else if tabStats.status === 'reload_required'}
         <div
           role="status"
-          class="flex items-start gap-2 border border-[#e8e146] bg-[#fffeda] px-3 py-2.5 text-[12px] leading-snug text-[#1a1600]"
+          class="flex items-start gap-2.5 rounded-[4px] border border-[#f7d774] bg-[#2a2b20] px-3 py-2.5 text-[12px] leading-snug text-[#fff6cf]"
         >
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"
             fill="none"
-            class="mt-0.5 h-4 w-4 shrink-0 stroke-current"
+            class="mt-0.5 h-4 w-4 shrink-0 stroke-[#f7d774]"
             stroke-width="1.75"
             stroke-linecap="square"
             stroke-linejoin="miter"
           >
             <path d="M8 2.25 14.25 13.5H1.75L8 2.25Z" />
             <path d="M8 6.25v3.25" />
-            <circle cx="8" cy="11.5" r="0.65" fill="currentColor" stroke="none" />
+            <circle cx="8" cy="11.5" r="0.65" fill="#f7d774" stroke="none" />
           </svg>
           <span>Reload this Facebook tab to activate filtering</span>
         </div>
       {:else}
         <div
-          class="border border-[#000c2d] bg-[#00144d]/40 px-3 py-2.5 text-[12px] leading-snug text-[#d6e3ff]"
+          class="rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] leading-snug text-[#b8cbeb]"
         >
           Open Facebook to view active tab stats
         </div>
@@ -241,10 +239,13 @@
     </section>
 
     <form onsubmit={handleQuickAdd} novalidate class="flex flex-col gap-1.5">
-      <label for="lbh-quick-add" class="text-[12px] font-bold leading-tight text-white">
+      <label
+        for="lbh-quick-add"
+        class="text-[11.5px] font-bold uppercase tracking-[0.06em] text-white"
+      >
         Quick-add muted keyword
       </label>
-      <div class="flex items-stretch">
+      <div class="flex items-stretch gap-2">
         <input
           id="lbh-quick-add"
           type="text"
@@ -255,12 +256,12 @@
           spellcheck="false"
           aria-invalid={feedback?.tone === 'error' || isOverLimit ? 'true' : 'false'}
           aria-describedby="lbh-quick-add-note"
-          class="min-w-0 flex-1 rounded-none border border-[#000c2d] bg-white px-2.5 py-2 text-[12.5px] leading-tight text-[#0b1636] caret-[#00309a] placeholder:text-[#4f5d7d] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00309a]"
+          class="min-w-0 flex-1 rounded-[4px] border border-[#4a68a2] bg-[#162c58] px-3 py-2 text-[13px] leading-tight text-white caret-white placeholder:text-[#8faad6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         />
         <button
           type="submit"
           disabled={isSubmitting}
-          class="shrink-0 cursor-pointer rounded-none border border-l-0 border-[#000c2d] bg-[#25348c] px-4 py-2 text-[12px] font-bold leading-tight text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+          class="min-h-[36px] shrink-0 cursor-pointer rounded-[4px] border-0 bg-white px-4 py-2 text-[12.5px] font-semibold leading-tight text-[#162c58] transition-colors duration-150 hover:bg-[#e8f0ff] active:bg-[#d6e4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           Add
         </button>
@@ -272,7 +273,7 @@
             id="lbh-quick-add-note"
             role="status"
             aria-live="polite"
-            class="wrap-anywhere border border-[#5bd178] bg-[#104724] px-2.5 py-1.5 text-[11.5px] leading-snug text-[#ebffef]"
+            class="wrap-anywhere rounded-[4px] bg-[#123548] px-3 py-1.5 text-[12px] leading-snug text-[#d1fae5]"
           >
             {feedback.message}
           </p>
@@ -281,7 +282,7 @@
             id="lbh-quick-add-note"
             role="alert"
             aria-live="assertive"
-            class="wrap-anywhere border border-[#ff8a80] bg-[#5c1218] px-2.5 py-1.5 text-[11.5px] leading-snug text-[#ffeceb]"
+            class="wrap-anywhere rounded-[4px] border border-[#d97777] bg-[#4a1a2c] px-3 py-1.5 text-[12px] leading-snug text-[#ffb4b4]"
           >
             {feedback.message}
           </p>
@@ -289,27 +290,29 @@
       {:else if showCharCounter}
         <p
           id="lbh-quick-add-note"
-          class="text-[11px] leading-snug tabular-nums {isOverLimit
-            ? 'font-bold text-[#fffeda]'
-            : 'text-[#c8d9ff]'}"
+          class="font-mono text-[11.5px] leading-snug tabular-nums {isOverLimit
+            ? 'font-semibold text-[#f7d774]'
+            : 'text-[#b8cbeb]'}"
         >
           {trimmedCodePoints} / {MAX_PATTERN_CODE_POINTS} characters
         </p>
       {:else}
-        <p id="lbh-quick-add-note" class="text-[11px] leading-snug text-[#c8d9ff]">
+        <p id="lbh-quick-add-note" class="text-[11.5px] leading-snug text-[#b8cbeb]">
           Applies to Home, Groups, Search, and Direct views.
         </p>
       {/if}
     </form>
 
-    <button
-      type="button"
-      onclick={handleOpenOptions}
-      class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-none border border-[#000c2d] bg-[#25348c] px-3 py-2.5 text-left text-[12px] font-bold leading-tight text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-    >
-      <span>Manage rules &amp; settings</span>
-      <span class="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-normal text-[#c8d9ff] tabular-nums">
-        <span>{activeRuleCount === 1 ? '1 active' : `${activeRuleCount} active`}</span>
+    <div class="flex items-center justify-between gap-2 border-t border-[#355187] pt-3">
+      <span class="font-mono text-[11.5px] tabular-nums text-[#b8cbeb]">
+        {activeRuleCount === 1 ? '1 active rule' : `${activeRuleCount} active rules`}
+      </span>
+      <button
+        type="button"
+        onclick={handleOpenOptions}
+        class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent px-1 py-1 text-[12.5px] font-medium text-white underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <span>Manage rules &amp; settings</span>
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
@@ -321,7 +324,7 @@
         >
           <path d="M5.5 3.25 10.25 8 5.5 12.75" />
         </svg>
-      </span>
-    </button>
+      </button>
+    </div>
   </main>
 </div>

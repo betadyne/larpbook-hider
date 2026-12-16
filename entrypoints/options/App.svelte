@@ -277,30 +277,26 @@
 </script>
 
 <div class="lbh-options-shell flex flex-col">
-  <header
-    class="flex flex-wrap items-center justify-between gap-4 bg-[#2c45c1] px-5 py-4 text-white sm:px-6"
-  >
+  <header class="flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6">
     <div class="flex items-center gap-3.5">
       <img src="/icon/48.png" alt="" width="44" height="44" class="h-11 w-11 shrink-0" />
       <div>
         <h1 class="m-0 text-[20px] font-bold leading-tight text-white">Larpbook Hider</h1>
-        <p class="mt-0.5 text-[12px] text-[#c8d9ff]">
+        <p class="mt-0.5 text-[13px] text-[#b8cbeb]">
           Keyword, phrase, and regex filtering for Facebook Web
         </p>
       </div>
     </div>
 
-    <div
-      class="flex items-center gap-3 border border-[#000c2d] bg-[#00165b]/45 px-3 py-2 text-[11.5px] tabular-nums text-[#e3ecff]"
-    >
-      <span><strong>{counts.all}</strong> / {MAX_RULES} rules</span>
-      <span aria-hidden="true" class="text-[#9cb6f0]">|</span>
-      <span><strong>{counts.regex}</strong> / {MAX_REGEX_RULES} regex</span>
+    <div class="font-mono text-[12.5px] tabular-nums text-[#b8cbeb]">
+      <span><strong class="font-semibold text-white">{counts.all}</strong> / {MAX_RULES} rules</span>
+      <span aria-hidden="true" class="mx-2 text-[#6e8bc2]">&middot;</span>
+      <span><strong class="font-semibold text-white">{counts.regex}</strong> / {MAX_REGEX_RULES} regex</span>
     </div>
   </header>
 
-  <nav aria-label="Settings sections" class="lbh-tabbar">
-    <div role="tablist" class="flex flex-wrap">
+  <nav aria-label="Settings sections" class="border-b border-[#355187] px-5 sm:px-8">
+    <div role="tablist" class="-mb-px flex flex-wrap gap-6">
       <button
         bind:this={rulesTabEl}
         id="tab-rules"
@@ -311,7 +307,7 @@
         tabindex={activeTab === 'rules' ? 0 : -1}
         onclick={() => switchTab('rules')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab cursor-pointer border-0 border-r border-[#000c2d] px-5 py-3 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Mute Rules ({counts.all})
       </button>
@@ -325,7 +321,7 @@
         tabindex={activeTab === 'display' ? 0 : -1}
         onclick={() => switchTab('display')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab cursor-pointer border-0 border-r border-[#000c2d] px-5 py-3 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Display &amp; Behavior
       </button>
@@ -339,22 +335,22 @@
         tabindex={activeTab === 'backup' ? 0 : -1}
         onclick={() => switchTab('backup')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab cursor-pointer border-0 border-r border-[#000c2d] px-5 py-3 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Backup &amp; Restore
       </button>
     </div>
   </nav>
 
-  <main class="flex flex-1 flex-col gap-5 bg-white p-5 sm:p-6">
+  <main class="flex flex-1 flex-col gap-6 px-5 py-6 sm:px-8">
     {#if notice !== null}
       <div
         role={notice.tone === 'error' ? 'alert' : 'status'}
         aria-live={notice.tone === 'error' ? 'assertive' : 'polite'}
-        class="flex items-center justify-between gap-3 border px-3.5 py-2.5 text-[12px] font-bold {notice.tone ===
+        class="flex items-center justify-between gap-4 rounded-[4px] px-4 py-3 text-[13px] {notice.tone ===
         'error'
-          ? 'border-[#991b1b] bg-[#fff1f2] text-[#991b1b]'
-          : 'border-[#166534] bg-[#eaf6ec] text-[#14532d]'}"
+          ? 'border border-[#d97777] bg-[#4a1a2c] text-[#ffb4b4]'
+          : 'bg-[#162c58] text-white'}"
       >
         <span class="wrap-anywhere">{notice.message}</span>
         <button
@@ -363,7 +359,7 @@
           onclick={() => {
             notice = null;
           }}
-          class="min-h-[28px] shrink-0 cursor-pointer border border-current bg-white px-2.5 py-1 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+          class="min-h-[28px] shrink-0 cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Dismiss
         </button>
@@ -373,16 +369,18 @@
     {#if isLoading}
       <div
         aria-busy="true"
-        class="border border-[#000c2d]/25 bg-[#f5f7fc] px-4 py-6 text-[12.5px] text-[#3b4a6b]"
+        class="rounded-[4px] bg-[#162c58] px-4 py-6 text-[13px] text-[#b8cbeb]"
       >
         Loading saved rules and settings...
       </div>
     {:else if activeTab === 'rules'}
       <div id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" class="flex flex-col gap-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="m-0 text-[15px] font-bold text-[#0b1636]">Mute Rules</h2>
-            <p class="mt-0.5 text-[12px] text-[#3b4a6b]">
+            <h2 class="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-white">
+              Mute Rules
+            </h2>
+            <p class="mt-1 text-[13px] text-[#b8cbeb]">
               Hide Facebook posts matching any active keyword, phrase, or regex pattern.
             </p>
           </div>
@@ -392,7 +390,7 @@
               bind:this={addRuleBtnEl}
               type="button"
               onclick={openAddEditor}
-              class="min-h-[36px] shrink-0 cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-4 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+              class="min-h-[36px] shrink-0 cursor-pointer rounded-[4px] border-0 bg-white px-4 py-2 text-[13px] font-semibold text-[#162c58] transition-colors duration-150 hover:bg-[#e8f0ff] active:bg-[#d6e4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Add rule
             </button>

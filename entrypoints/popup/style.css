@@ -5,23 +5,19 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #00309a;
-    background-image: linear-gradient(to right, #00309a 0%, #00165b 100%);
+    color-scheme: dark;
+    background-color: #1f3a70;
     color: #ffffff;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background-color: #fffeda;
-    color: #00165b;
+    background-color: #f7d774;
+    color: #162c58;
   }
-}
-
-.lbh-popup-bg {
-  background-color: #00309a;
-  background-image: linear-gradient(to right, #00309a 0%, #00165b 100%);
 }
 
 .lbh-switch {
@@ -29,14 +25,17 @@
   display: inline-block;
   width: 44px;
   height: 22px;
-  border: 1px solid #000c2d;
+  border: 1px solid #4a68a2;
   border-radius: 9999px;
-  background-color: #17245e;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: #263f73;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lbh-switch[data-checked="true"] {
-  background-color: #26873e;
+  background-color: #4f74b8;
+  border-color: transparent;
 }
 
 .lbh-switch-thumb {
@@ -46,12 +45,15 @@
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background-color: #ffffff;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: #8faad6;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lbh-switch[data-checked="true"] .lbh-switch-thumb {
   transform: translateX(22px);
+  background-color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {

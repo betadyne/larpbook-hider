@@ -103,6 +103,7 @@
       isSubmitting = false;
     }
   }
+
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -115,16 +116,19 @@
 
 <section
   aria-labelledby="lbh-editor-heading"
-  class="border border-[#000c2d] bg-[#f5f7fc] p-4 sm:p-5"
+  class="rounded-[4px] bg-[#162c58] p-4 sm:p-5"
 >
-  <div class="flex items-center justify-between gap-3 border-b border-[#000c2d]/20 pb-3">
-    <h2 id="lbh-editor-heading" class="text-[14px] font-bold leading-snug text-[#0b1636]">
+  <div class="flex items-center justify-between gap-3 border-b border-[#2a457c] pb-3">
+    <h2
+      id="lbh-editor-heading"
+      class="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-white"
+    >
       {editingRule ? 'Edit mute rule' : 'Add mute rule'}
     </h2>
     <button
       type="button"
       onclick={onCancel}
-      class="min-h-[28px] cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+      class="min-h-[28px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       Close
     </button>
@@ -133,13 +137,13 @@
   <form onsubmit={handleSubmit} novalidate class="mt-4 flex flex-col gap-4">
     <div class="flex flex-col gap-1.5">
       <div class="flex items-baseline justify-between gap-2">
-        <label for="lbh-rule-pattern" class="text-[12px] font-bold text-[#0b1636]">
+        <label for="lbh-rule-pattern" class="text-[12.5px] font-semibold text-white">
           {isRegex ? 'Regular expression pattern' : 'Keyword or phrase'}
         </label>
         <span
-          class="text-[11px] tabular-nums {live.isOverLength
-            ? 'font-bold text-[#991b1b]'
-            : 'text-[#3b4a6b]'}"
+          class="font-mono text-[11.5px] tabular-nums {live.isOverLength
+            ? 'font-semibold text-[#f7d774]'
+            : 'text-[#b8cbeb]'}"
         >
           {live.codePoints} / {MAX_PATTERN_CODE_POINTS}
         </span>
@@ -154,68 +158,70 @@
           showEmptyError = false;
           submitError = null;
         }}
-        placeholder={isRegex ? 'e.g. spoiler\\s+alert|ending\\s+explained' : 'e.g. spoiler, #politics, C++'}
+        placeholder={isRegex
+          ? 'e.g. spoiler\\s+alert|ending\\s+explained'
+          : 'e.g. spoiler, #politics, C++'}
         autocomplete="off"
         spellcheck="false"
         aria-invalid={showEmptyError || live.patternError !== null ? 'true' : 'false'}
         aria-describedby="lbh-pattern-feedback"
-        class="w-full rounded-none border border-[#000c2d] bg-white px-3 py-2 text-[13px] text-[#0b1636] caret-[#00309a] placeholder:text-[#5b6987] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00309a] {isRegex
-          ? 'font-mono'
+        class="w-full rounded-[4px] border border-[#4a68a2] bg-[#102246] px-3 py-2 text-[13px] text-white caret-white placeholder:text-[#8faad6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white {isRegex
+          ? 'font-mono text-[#d6c8ff]'
           : ''}"
       />
 
       {#if showEmptyError}
-        <p id="lbh-pattern-feedback" role="alert" class="text-[11.5px] font-bold text-[#991b1b]">
+        <p id="lbh-pattern-feedback" role="alert" class="text-[12px] font-medium text-[#ffb4b4]">
           Pattern cannot be empty.
         </p>
       {:else if live.patternError}
-        <p id="lbh-pattern-feedback" role="alert" class="text-[11.5px] font-bold text-[#991b1b]">
+        <p id="lbh-pattern-feedback" role="alert" class="text-[12px] font-medium text-[#ffb4b4]">
           {live.patternError}
         </p>
       {:else if isRegex}
-        <p id="lbh-pattern-feedback" class="text-[11px] text-[#3b4a6b]">
+        <p id="lbh-pattern-feedback" class="text-[12px] text-[#b8cbeb]">
           Validated with JavaScript /u mode. Empty matches and unsafe backtracking are blocked.
         </p>
       {:else}
-        <p id="lbh-pattern-feedback" class="text-[11px] text-[#3b4a6b]">
+        <p id="lbh-pattern-feedback" class="text-[12px] text-[#b8cbeb]">
           Supports words, phrases, punctuation, Unicode text, and emojis.
         </p>
       {/if}
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <fieldset class="m-0 border border-[#000c2d]/25 bg-white p-3">
-        <legend class="px-1 text-[12px] font-bold text-[#0b1636]">Where to apply</legend>
-        <div class="mt-1.5 grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-1 gap-5 pt-1 sm:grid-cols-2">
+      <fieldset class="m-0 border-0 p-0">
+        <legend class="text-[12.5px] font-semibold text-white">Where to apply</legend>
+        <div class="mt-2.5 grid grid-cols-2 gap-2.5">
           {#each ACTIVE_MUTE_SCOPES as scope}
             <label
-              class="flex cursor-pointer items-center gap-2 text-[12px] text-[#0b1636] select-none"
+              class="flex cursor-pointer items-center gap-2 text-[12.5px] text-white select-none"
             >
               <input
                 type="checkbox"
                 checked={scopes.includes(scope)}
                 onchange={() => toggleScope(scope)}
-                class="h-4 w-4 cursor-pointer accent-[#25348c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+                class="h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               />
               <span>{SCOPE_LABELS[scope]}</span>
             </label>
           {/each}
         </div>
         {#if live.scopesError}
-          <p role="alert" class="mt-2 text-[11.5px] font-bold text-[#991b1b]">
+          <p role="alert" class="mt-2 text-[12px] font-medium text-[#ffb4b4]">
             {live.scopesError}
           </p>
         {/if}
         {#if initialDraft.hasReservedCommentsScope}
-          <p class="mt-2 text-[11px] text-[#3b4a6b]">
+          <p class="mt-2 text-[11.5px] text-[#b8cbeb]">
             Reserved comments scope on this rule will be preserved.
           </p>
         {/if}
       </fieldset>
 
-      <fieldset class="m-0 flex flex-col justify-between gap-3 border border-[#000c2d]/25 bg-white p-3">
-        <legend class="px-1 text-[12px] font-bold text-[#0b1636]">Mute duration</legend>
-        <div class="mt-1.5 flex flex-col gap-1.5">
+      <fieldset class="m-0 flex flex-col justify-between gap-2.5 border-0 p-0">
+        <legend class="text-[12.5px] font-semibold text-white">Mute duration</legend>
+        <div class="mt-2 flex flex-col gap-1.5">
           <label for="lbh-rule-duration" class="sr-only">Mute duration</label>
           <select
             id="lbh-rule-duration"
@@ -223,21 +229,23 @@
             onchange={() => {
               submitError = null;
             }}
-            class="w-full cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-2 text-[12.5px] text-[#0b1636] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#00309a]"
+            class="w-full cursor-pointer rounded-[4px] border border-[#4a68a2] bg-[#102246] px-2.5 py-2 text-[12.5px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             {#if showKeepOption && editingRule}
-              <option value="keep">
+              <option value="keep" class="bg-[#102246] text-white">
                 {editingWasExpired
                   ? 'Keep expired'
                   : `Keep current expiration (${formatExpirationLabel(editingRule, now)})`}
               </option>
             {/if}
             {#each DURATION_PRESETS as preset}
-              <option value={preset}>{DURATION_PRESET_LABELS[preset]}</option>
+              <option value={preset} class="bg-[#102246] text-white">
+                {DURATION_PRESET_LABELS[preset]}
+              </option>
             {/each}
           </select>
         </div>
-        <p class="text-[11px] leading-snug text-[#3b4a6b]">
+        <p class="text-[11.5px] leading-snug text-[#b8cbeb]">
           {#if editingWasExpired && duration !== 'keep'}
             Picking a new duration re-enables this expired rule immediately.
           {:else}
@@ -247,13 +255,13 @@
       </fieldset>
     </div>
 
-    <fieldset class="m-0 border border-[#000c2d]/25 bg-white p-3">
-      <legend class="px-1 text-[12px] font-bold text-[#0b1636]">Matching options</legend>
-      <div class="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <fieldset class="m-0 border-0 border-t border-[#2a457c] pt-4">
+      <legend class="text-[12.5px] font-semibold text-white">Matching options</legend>
+      <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label
-          class="flex items-start gap-2 text-[12px] select-none {isRegex
-            ? 'cursor-not-allowed text-[#5b6987]'
-            : 'cursor-pointer text-[#0b1636]'}"
+          class="flex items-start gap-2.5 text-[12.5px] select-none {isRegex
+            ? 'cursor-not-allowed text-[#8faad6]'
+            : 'cursor-pointer text-white'}"
         >
           <input
             type="checkbox"
@@ -263,47 +271,43 @@
               matchWholeWord = event.currentTarget.checked;
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 accent-[#25348c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed"
+            class="mt-0.5 h-4 w-4 accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed"
           />
           <span class="flex flex-col">
-            <span class="font-bold">Whole word</span>
-            <span class="text-[11px] text-[#3b4a6b]">
+            <span class="font-semibold">Whole word</span>
+            <span class="text-[11.5px] text-[#b8cbeb]">
               {isRegex ? 'Plain text only (disabled in regex)' : 'Match full words only'}
             </span>
           </span>
         </label>
 
-        <label
-          class="flex cursor-pointer items-start gap-2 text-[12px] text-[#0b1636] select-none"
-        >
+        <label class="flex cursor-pointer items-start gap-2.5 text-[12.5px] text-white select-none">
           <input
             type="checkbox"
             bind:checked={caseSensitive}
             onchange={() => {
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 cursor-pointer accent-[#25348c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+            class="mt-0.5 h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
           <span class="flex flex-col">
-            <span class="font-bold">Case sensitive</span>
-            <span class="text-[11px] text-[#3b4a6b]">Distinguish uppercase and lowercase</span>
+            <span class="font-semibold">Case sensitive</span>
+            <span class="text-[11.5px] text-[#b8cbeb]">Distinguish uppercase and lowercase</span>
           </span>
         </label>
 
-        <label
-          class="flex cursor-pointer items-start gap-2 text-[12px] text-[#0b1636] select-none"
-        >
+        <label class="flex cursor-pointer items-start gap-2.5 text-[12.5px] text-white select-none">
           <input
             type="checkbox"
             bind:checked={isRegex}
             onchange={() => {
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 cursor-pointer accent-[#25348c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+            class="mt-0.5 h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
           <span class="flex flex-col">
-            <span class="font-bold">Regex mode</span>
-            <span class="text-[11px] tabular-nums text-[#3b4a6b]">
+            <span class="font-semibold">Regex mode</span>
+            <span class="font-mono text-[11.5px] tabular-nums text-[#b8cbeb]">
               {regexCount} / {MAX_REGEX_RULES} regex rules used
             </span>
           </span>
@@ -314,24 +318,24 @@
     {#if live.duplicateError || live.capacityError || submitError}
       <div
         role="alert"
-        class="border border-[#991b1b] bg-[#fff1f2] px-3 py-2 text-[12px] font-bold text-[#991b1b]"
+        class="rounded-[4px] border border-[#d97777] bg-[#4a1a2c] px-3.5 py-2.5 text-[12.5px] font-medium text-[#ffb4b4]"
       >
         {submitError ?? live.duplicateError ?? live.capacityError}
       </div>
     {/if}
 
-    <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+    <div class="flex flex-wrap items-center justify-end gap-4 pt-1">
       <button
         type="button"
         onclick={onCancel}
-        class="cursor-pointer rounded-none border border-[#000c2d] bg-white px-4 py-2 text-[12px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+        class="min-h-[34px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Cancel
       </button>
       <button
         type="submit"
         disabled={isSubmitting}
-        class="cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-5 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+        class="min-h-[36px] cursor-pointer rounded-[4px] border-0 bg-white px-5 py-2 text-[13px] font-semibold text-[#162c58] transition-colors duration-150 hover:bg-[#e8f0ff] active:bg-[#d6e4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? 'Saving...' : editingRule ? 'Save changes' : 'Add rule'}
       </button>

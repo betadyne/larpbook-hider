@@ -173,42 +173,52 @@
 
 <svelte:window onkeydown={handleConfirmKeydown} />
 
-<div class="flex flex-col gap-6">
-  <section aria-labelledby="lbh-export-heading" class="border border-[#000c2d] bg-[#f5f7fc] p-4 sm:p-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h2 id="lbh-export-heading" class="m-0 text-[14px] font-bold text-[#0b1636]">
-          Export JSON backup
-        </h2>
-        <p class="mt-1 text-[12px] text-[#3b4a6b]">
-          Download all {currentRuleCount === 1 ? '1 saved rule' : `${currentRuleCount} saved rules`}
-          and your current feed hide mode ({formatHideModeLabel(currentHideMode)}) as a versioned
-          schema v{CURRENT_EXPORT_SCHEMA_VERSION} JSON file.
-        </p>
-      </div>
+<div class="flex flex-col gap-7">
+  <section aria-labelledby="lbh-export-heading" class="flex flex-col gap-3">
+    <h2
+      id="lbh-export-heading"
+      class="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-white"
+    >
+      Export JSON backup
+    </h2>
+    <div
+      class="flex flex-col gap-4 rounded-[4px] bg-[#162c58] p-5 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p class="m-0 text-[13px] leading-relaxed text-[#b8cbeb]">
+        Download all {currentRuleCount === 1 ? '1 saved rule' : `${currentRuleCount} saved rules`}
+        and your current feed hide mode (<span class="text-white"
+          >{formatHideModeLabel(currentHideMode)}</span
+        >) as a versioned schema <span class="font-mono text-white">v{CURRENT_EXPORT_SCHEMA_VERSION}</span>
+        JSON file.
+      </p>
       <button
         type="button"
         disabled={isExporting}
         onclick={handleExport}
-        class="min-h-[36px] shrink-0 cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-4 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+        class="min-h-[36px] shrink-0 cursor-pointer rounded-[4px] border-0 bg-white px-4 py-2 text-[13px] font-semibold text-[#162c58] transition-colors duration-150 hover:bg-[#e8f0ff] active:bg-[#d6e4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isExporting ? 'Exporting...' : 'Export JSON'}
       </button>
     </div>
   </section>
 
-  <section aria-labelledby="lbh-import-heading" class="border border-[#000c2d] bg-white p-4 sm:p-5">
-    <h2 id="lbh-import-heading" class="m-0 text-[14px] font-bold text-[#0b1636]">
-      Import JSON backup
-    </h2>
-    <p class="mt-1 text-[12px] text-[#3b4a6b]">
-      Files are validated atomically (max 1 MB, schema v{CURRENT_EXPORT_SCHEMA_VERSION}, up to
-      {MAX_RULES} rules and {MAX_REGEX_RULES} regex rules) before any data changes.
-    </p>
+  <section aria-labelledby="lbh-import-heading" class="flex flex-col gap-3">
+    <div>
+      <h2
+        id="lbh-import-heading"
+        class="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-white"
+      >
+        Import JSON backup
+      </h2>
+      <p class="mt-1 text-[13px] text-[#b8cbeb]">
+        Files are validated atomically (max 1 MB, schema v{CURRENT_EXPORT_SCHEMA_VERSION}, up to
+        {MAX_RULES} rules and {MAX_REGEX_RULES} regex rules) before any data changes.
+      </p>
+    </div>
 
-    <div class="mt-4 flex flex-col gap-4">
+    <div class="flex flex-col gap-4 rounded-[4px] bg-[#162c58] p-5">
       <div class="flex flex-col gap-1.5">
-        <label for="lbh-import-file" class="text-[12px] font-bold text-[#0b1636]">
+        <label for="lbh-import-file" class="text-[12.5px] font-semibold text-white">
           Backup file (.json)
         </label>
         <input
@@ -219,18 +229,18 @@
           disabled={isImporting}
           onchange={handleFileChange}
           aria-describedby="lbh-import-file-feedback"
-          class="block w-full cursor-pointer rounded-none border border-[#000c2d] bg-[#f5f7fc] px-2.5 py-2 text-[12px] text-[#0b1636] file:mr-3 file:cursor-pointer file:rounded-none file:border file:border-[#000c2d] file:bg-[#25348c] file:px-3 file:py-1.5 file:text-[12px] file:font-bold file:text-white hover:file:bg-[#3244a2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+          class="block w-full cursor-pointer rounded-[4px] border border-[#4a68a2] bg-[#102246] px-2.5 py-2 text-[12.5px] text-[#dce8ff] file:mr-3 file:cursor-pointer file:rounded-[3px] file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-[#162c58] hover:file:bg-[#e8f0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
         />
         {#if fileError}
           <p
             id="lbh-import-file-feedback"
             role="alert"
-            class="border border-[#991b1b] bg-[#fff1f2] px-3 py-2 text-[12px] font-bold text-[#991b1b]"
+            class="rounded-[4px] border border-[#d97777] bg-[#4a1a2c] px-3 py-2 text-[12.5px] font-medium text-[#ffb4b4]"
           >
             {fileError}
           </p>
         {:else}
-          <p id="lbh-import-file-feedback" class="text-[11px] text-[#3b4a6b]">
+          <p id="lbh-import-file-feedback" class="text-[12px] text-[#b8cbeb]">
             Invalid JSON, unsupported future schema versions, or unsafe regex patterns are rejected
             without modifying your saved rules.
           </p>
@@ -240,11 +250,13 @@
       {#if pendingBackup}
         <div
           role="status"
-          class="flex flex-wrap items-center justify-between gap-3 border border-[#166534] bg-[#eaf6ec] px-3.5 py-2.5 text-[12px] text-[#14532d]"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-[4px] bg-[#123548] px-4 py-3 text-[12.5px] text-[#d1fae5]"
         >
           <div class="min-w-0">
-            <div class="wrap-anywhere font-bold">Ready to import: {pendingBackup.filename}</div>
-            <div class="mt-0.5 text-[11.5px] tabular-nums">
+            <div class="wrap-anywhere font-semibold text-white">
+              Ready to import: <span class="font-mono">{pendingBackup.filename}</span>
+            </div>
+            <div class="mt-0.5 font-mono text-[11.5px] tabular-nums text-[#b6f4d8]">
               {pendingBackup.payload.rules.length === 1
                 ? '1 rule'
                 : `${pendingBackup.payload.rules.length} rules`}
@@ -255,21 +267,21 @@
           <button
             type="button"
             onclick={clearSelectedFile}
-            class="min-h-[28px] shrink-0 cursor-pointer rounded-none border border-[#166534] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#14532d] hover:bg-[#ddf0e0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+            class="min-h-[28px] shrink-0 cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#d1fae5] underline decoration-[#6ee7b7] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Clear file
           </button>
         </div>
       {/if}
 
-      <fieldset class="m-0 border border-[#000c2d]/25 bg-[#f5f7fc] p-3.5">
-        <legend class="px-1 text-[12px] font-bold text-[#0b1636]">Import mode</legend>
-        <div class="mt-1.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <fieldset class="m-0 border-0 p-0">
+        <legend class="text-[12.5px] font-semibold text-white">Import mode</legend>
+        <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label
-            class="flex cursor-pointer items-start gap-2.5 border p-3 transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#00309a] {importMode ===
+            class="flex cursor-pointer items-start gap-2.5 rounded-[4px] border-2 bg-[#102246] p-3.5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white {importMode ===
             'merge'
-              ? 'border-[#26873e] bg-[#eaf6ec]'
-              : 'border-[#000c2d]/30 bg-white hover:bg-[#eef2ff]'}"
+              ? 'border-white'
+              : 'border-transparent hover:bg-[#132954]'}"
           >
             <input
               type="radio"
@@ -280,21 +292,21 @@
                 importMode = 'merge';
                 confirmingReplace = false;
               }}
-              class="mt-0.5 h-4 w-4 cursor-pointer accent-[#26873e]"
+              class="mt-0.5 h-4 w-4 cursor-pointer accent-white"
             />
             <span class="flex flex-col">
-              <span class="text-[12.5px] font-bold text-[#0b1636]">Merge (Default)</span>
-              <span class="mt-0.5 text-[11.5px] leading-snug text-[#3b4a6b]">
+              <span class="text-[13px] font-semibold text-white">Merge (Default)</span>
+              <span class="mt-0.5 text-[12px] leading-snug text-[#b8cbeb]">
                 Adds non-duplicate rules and keeps your local feed hide mode.
               </span>
             </span>
           </label>
 
           <label
-            class="flex cursor-pointer items-start gap-2.5 border p-3 transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#00309a] {importMode ===
+            class="flex cursor-pointer items-start gap-2.5 rounded-[4px] border-2 bg-[#102246] p-3.5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white {importMode ===
             'replace'
-              ? 'border-[#991b1b] bg-[#fff1f2]'
-              : 'border-[#000c2d]/30 bg-white hover:bg-[#eef2ff]'}"
+              ? 'border-[#f7d774]'
+              : 'border-transparent hover:bg-[#132954]'}"
           >
             <input
               type="radio"
@@ -305,11 +317,11 @@
                 importMode = 'replace';
                 confirmingReplace = false;
               }}
-              class="mt-0.5 h-4 w-4 cursor-pointer accent-[#991b1b]"
+              class="mt-0.5 h-4 w-4 cursor-pointer accent-[#f7d774]"
             />
             <span class="flex flex-col">
-              <span class="text-[12.5px] font-bold text-[#0b1636]">Replace all</span>
-              <span class="mt-0.5 text-[11.5px] leading-snug text-[#3b4a6b]">
+              <span class="text-[13px] font-semibold text-white">Replace all</span>
+              <span class="mt-0.5 text-[12px] leading-snug text-[#b8cbeb]">
                 Overwrites existing rules and restores the backup hide mode if present.
               </span>
             </span>
@@ -320,12 +332,12 @@
       {#if confirmingReplace && pendingBackup}
         <section
           aria-labelledby="lbh-replace-confirm-heading"
-          class="border border-[#856b00] bg-[#fffeda] p-4 text-[#1a1600]"
+          class="rounded-[4px] border border-[#f7d774] bg-[#2a2b20] p-4 text-[#fff6cf]"
         >
-          <h3 id="lbh-replace-confirm-heading" class="m-0 text-[13px] font-bold">
+          <h3 id="lbh-replace-confirm-heading" class="m-0 text-[13px] font-bold text-[#f7d774]">
             Confirm replacing all existing rules
           </h3>
-          <p class="mt-1 text-[12px] leading-snug">
+          <p class="mt-1 text-[12.5px] leading-relaxed">
             This will overwrite your current
             {currentRuleCount === 1 ? '1 rule' : `${currentRuleCount} rules`} with
             {pendingBackup.payload.rules.length === 1
@@ -333,7 +345,7 @@
               : `${pendingBackup.payload.rules.length} imported rules`}.{#if pendingBackup.payload.settings}{' '}Feed hide mode will also be set to
               {formatHideModeLabel(pendingBackup.payload.settings.hideMode)}.{/if}
           </p>
-          <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div class="mt-3 flex flex-wrap items-center justify-end gap-4">
             <button
               bind:this={cancelConfirmBtn}
               type="button"
@@ -341,7 +353,7 @@
               onclick={() => {
                 confirmingReplace = false;
               }}
-              class="min-h-[34px] cursor-pointer rounded-none border border-[#000c2d] bg-white px-4 py-1.5 text-[12px] font-bold text-[#0b1636] hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+              class="min-h-[34px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#fff6cf] underline decoration-[#c7ab52] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Cancel
             </button>
@@ -349,7 +361,7 @@
               type="button"
               disabled={isImporting}
               onclick={() => void executeImport('replace')}
-              class="min-h-[34px] cursor-pointer rounded-none border border-[#7f1d1d] bg-[#991b1b] px-4 py-1.5 text-[12px] font-bold text-white hover:bg-[#7f1d1d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+              class="min-h-[34px] cursor-pointer rounded-[4px] border-0 bg-[#b92b2b] px-4 py-1.5 text-[12.5px] font-semibold text-white transition-colors duration-150 hover:bg-[#9e2222] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isImporting ? 'Replacing...' : 'Confirm replace'}
             </button>
@@ -361,7 +373,7 @@
             type="button"
             disabled={!pendingBackup || isImporting}
             onclick={handleImportAction}
-            class="min-h-[36px] cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-5 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-50"
+            class="min-h-[36px] cursor-pointer rounded-[4px] border-0 bg-white px-5 py-2 text-[13px] font-semibold text-[#162c58] transition-colors duration-150 hover:bg-[#e8f0ff] active:bg-[#d6e4ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             {#if isImporting}
               Importing...

@@ -153,7 +153,7 @@
 <div class="w-[340px] bg-[#1f3a70] text-white">
   <header class="flex items-center justify-between gap-3 border-b border-[#355187] px-4 py-3.5">
     <div class="flex min-w-0 items-center gap-2.5">
-      <img src="/icon/48.png" alt="" width="32" height="32" class="h-8 w-8 shrink-0" />
+      <img src="/icon/128.png" alt="" width="32" height="32" class="h-8 w-8 shrink-0" />
       <div class="min-w-0">
         <h1 class="truncate text-[14.5px] font-bold leading-tight text-white">Larpbook Hider</h1>
         <p class="mt-0.5 text-[11.5px] leading-tight text-[#b8cbeb]">

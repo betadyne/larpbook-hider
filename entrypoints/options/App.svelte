@@ -279,7 +279,7 @@
 <div class="lbh-options-shell flex flex-col">
   <header class="flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6">
     <div class="flex items-center gap-3.5">
-      <img src="/icon/48.png" alt="" width="44" height="44" class="h-11 w-11 shrink-0" />
+      <img src="/icon/128.png" alt="" width="44" height="44" class="h-11 w-11 shrink-0" />
       <div>
         <h1 class="m-0 text-[20px] font-bold leading-tight text-white">Larpbook Hider</h1>
         <p class="mt-0.5 text-[13px] text-[#b8cbeb]">

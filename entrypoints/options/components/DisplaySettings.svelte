@@ -41,7 +41,7 @@
         class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
       >
         <span
-          class="min-w-[24px] text-right font-mono text-[11.5px] font-medium uppercase leading-none tracking-wide text-[#dce8ff]"
+          class="min-w-[24px] text-right text-[11.5px] font-medium uppercase leading-none tracking-wide text-[#dce8ff]"
           aria-hidden="true"
         >
           {settings.globalEnabled ? 'On' : 'Off'}
@@ -109,7 +109,7 @@
           Removes matching feed posts completely from view so your feed stays uninterrupted.
         </p>
 
-        <div class="mt-auto font-mono text-[11.5px] text-[#dce8ff]">
+        <div class="mt-auto text-[11.5px] text-[#dce8ff]">
           {#if settings.hideMode === 'hide'}
             default &middot; active
           {:else}
@@ -158,7 +158,7 @@
           button.
         </p>
 
-        <div class="mt-auto font-mono text-[11.5px] text-[#dce8ff]">
+        <div class="mt-auto text-[11.5px] text-[#dce8ff]">
           {#if settings.hideMode === 'placeholder'}
             active
           {:else}
@@ -170,7 +170,7 @@
 
     <p class="mt-4 text-[12.5px] leading-relaxed text-[#b8cbeb]">
       Direct post links and tagged post modals always display a safe overlay card with a
-      <span class="font-mono text-white">See anyway</span> button.
+      <span class="font-medium text-white">See anyway</span> button.
     </p>
   </fieldset>
 </div>

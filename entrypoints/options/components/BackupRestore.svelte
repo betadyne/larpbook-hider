@@ -188,7 +188,7 @@
         Download all {currentRuleCount === 1 ? '1 saved rule' : `${currentRuleCount} saved rules`}
         and your current feed hide mode (<span class="text-white"
           >{formatHideModeLabel(currentHideMode)}</span
-        >) as a versioned schema <span class="font-mono text-white">v{CURRENT_EXPORT_SCHEMA_VERSION}</span>
+        >) as a versioned schema <span class="font-medium text-white">v{CURRENT_EXPORT_SCHEMA_VERSION}</span>
         JSON file.
       </p>
       <button
@@ -254,9 +254,9 @@
         >
           <div class="min-w-0">
             <div class="wrap-anywhere font-semibold text-white">
-              Ready to import: <span class="font-mono">{pendingBackup.filename}</span>
+              Ready to import: {pendingBackup.filename}
             </div>
-            <div class="mt-0.5 font-mono text-[11.5px] tabular-nums text-[#b6f4d8]">
+            <div class="mt-0.5 text-[11.5px] tabular-nums text-[#b6f4d8]">
               {pendingBackup.payload.rules.length === 1
                 ? '1 rule'
                 : `${pendingBackup.payload.rules.length} rules`}

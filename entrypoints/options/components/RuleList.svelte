@@ -242,7 +242,8 @@
 
             <div class="min-w-0 flex-1">
               <div
-                class="wrap-anywhere font-mono text-[14px] leading-snug {status === 'active'
+                class="wrap-anywhere text-[14px] leading-snug {rule.isRegex ? 'font-mono ' : ''}{status ===
+                'active'
                   ? rule.isRegex
                     ? 'font-medium text-[#d6c8ff]'
                     : 'font-medium text-white'

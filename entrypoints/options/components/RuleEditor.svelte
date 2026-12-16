@@ -141,7 +141,7 @@
           {isRegex ? 'Regular expression pattern' : 'Keyword or phrase'}
         </label>
         <span
-          class="font-mono text-[11.5px] tabular-nums {live.isOverLength
+          class="text-[11.5px] tabular-nums {live.isOverLength
             ? 'font-semibold text-[#f7d774]'
             : 'text-[#b8cbeb]'}"
         >
@@ -309,7 +309,7 @@
           />
           <span class="flex flex-col gap-0.5">
             <span class="font-semibold leading-[18px]">Regex mode</span>
-            <span class="font-mono text-[11.5px] leading-snug tabular-nums text-[#b8cbeb]">
+            <span class="text-[11.5px] leading-snug tabular-nums text-[#b8cbeb]">
               {regexCount} / {MAX_REGEX_RULES} regex rules used
             </span>
           </span>

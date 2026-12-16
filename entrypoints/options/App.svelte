@@ -288,7 +288,7 @@
       </div>
     </div>
 
-    <div class="font-mono text-[12.5px] tabular-nums text-[#b8cbeb]">
+    <div class="text-[12.5px] tabular-nums text-[#b8cbeb]">
       <span><strong class="font-semibold text-white">{counts.all}</strong> / {MAX_RULES} rules</span>
       <span aria-hidden="true" class="mx-2 text-[#6e8bc2]">&middot;</span>
       <span><strong class="font-semibold text-white">{counts.regex}</strong> / {MAX_REGEX_RULES} regex</span>

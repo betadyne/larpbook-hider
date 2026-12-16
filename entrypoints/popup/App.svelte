@@ -172,7 +172,7 @@
       class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
     >
       <span
-        class="min-w-[24px] text-right font-mono text-[11px] font-medium uppercase leading-none tracking-wide text-[#dce8ff]"
+        class="min-w-[24px] text-right text-[11px] font-medium uppercase leading-none tracking-wide text-[#dce8ff]"
         aria-hidden="true"
       >
         {globalEnabled ? 'On' : 'Off'}
@@ -202,7 +202,7 @@
           <output
             aria-live="polite"
             aria-label={`${tabStats.count} ${tabStats.count === 1 ? 'post' : 'posts'} hidden on this tab`}
-            class="shrink-0 font-mono text-[22px] font-semibold leading-none tabular-nums {globalEnabled
+            class="shrink-0 text-[22px] font-semibold leading-none tabular-nums {globalEnabled
               ? 'text-white'
               : 'text-[#8faad6]'}"
           >
@@ -290,7 +290,7 @@
       {:else if showCharCounter}
         <p
           id="lbh-quick-add-note"
-          class="font-mono text-[11.5px] leading-snug tabular-nums {isOverLimit
+          class="text-[11.5px] leading-snug tabular-nums {isOverLimit
             ? 'font-semibold text-[#f7d774]'
             : 'text-[#b8cbeb]'}"
         >
@@ -304,7 +304,7 @@
     </form>
 
     <div class="flex items-center justify-between gap-2 border-t border-[#355187] pt-3">
-      <span class="font-mono text-[11.5px] leading-none tabular-nums text-[#b8cbeb]">
+      <span class="text-[11.5px] leading-none tabular-nums text-[#b8cbeb]">
         {activeRuleCount === 1 ? '1 active rule' : `${activeRuleCount} active rules`}
       </span>
       <button

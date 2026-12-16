@@ -205,7 +205,7 @@
               title={status === 'expired' ? 'Re-enable as Forever' : isActive ? 'Disable rule' : 'Enable rule'}
               disabled={isBusy}
               onclick={() => handleToggle(rule, !isActive)}
-              class="mt-0.5 inline-flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-wait disabled:opacity-60"
+              class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center border-0 bg-transparent py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-wait disabled:opacity-60"
             >
               <span class="lbh-switch" data-checked={isActive ? 'true' : 'false'}>
                 <span class="lbh-switch-thumb"></span>
@@ -260,7 +260,7 @@
               type="button"
               disabled={isBusy}
               onclick={() => onEdit(rule)}
-              class="cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+              class="min-h-[28px] cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               Edit
             </button>
@@ -268,7 +268,7 @@
               type="button"
               disabled={isBusy}
               onclick={() => handleDelete(rule)}
-              class="cursor-pointer rounded-none border border-[#991b1b] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#991b1b] transition-colors duration-150 hover:bg-[#991b1b] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
+              class="min-h-[28px] cursor-pointer rounded-none border border-[#991b1b] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#991b1b] transition-colors duration-150 hover:bg-[#991b1b] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               Delete
             </button>

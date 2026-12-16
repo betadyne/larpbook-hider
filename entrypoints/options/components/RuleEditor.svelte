@@ -103,7 +103,15 @@
       isSubmitting = false;
     }
   }
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onCancel();
+    }
+  }
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <section
   aria-labelledby="lbh-editor-heading"
@@ -116,7 +124,7 @@
     <button
       type="button"
       onclick={onCancel}
-      class="cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+      class="min-h-[28px] cursor-pointer rounded-none border border-[#000c2d] bg-white px-2.5 py-1 text-[11.5px] font-bold text-[#0b1636] transition-colors duration-150 hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
     >
       Close
     </button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { countRulesByStatus } from '../../lib/options-rules';
   import {
     addRule,
@@ -23,11 +24,14 @@
     MAX_RULES,
     type MuteRule,
   } from '../../lib/types';
+  import BackupRestore from './components/BackupRestore.svelte';
   import DisplaySettings from './components/DisplaySettings.svelte';
   import RuleEditor from './components/RuleEditor.svelte';
   import RuleList from './components/RuleList.svelte';
 
-  type OptionsTab = 'rules' | 'display';
+  type OptionsTab = 'rules' | 'display' | 'backup';
+
+  const TAB_ORDER: readonly OptionsTab[] = ['rules', 'display', 'backup'];
 
   interface NoticeState {
     readonly tone: 'success' | 'error';
@@ -46,6 +50,8 @@
 
   let rulesTabEl = $state<HTMLButtonElement | null>(null);
   let displayTabEl = $state<HTMLButtonElement | null>(null);
+  let backupTabEl = $state<HTMLButtonElement | null>(null);
+  let addRuleBtnEl = $state<HTMLButtonElement | null>(null);
 
   const counts = $derived(countRulesByStatus(rules, now));
   const editingRule = $derived(
@@ -109,22 +115,30 @@
     if (focusTab) {
       if (next === 'rules') {
         rulesTabEl?.focus();
-      } else {
+      } else if (next === 'display') {
         displayTabEl?.focus();
+      } else {
+        backupTabEl?.focus();
       }
     }
   }
 
   function handleTabKeydown(event: KeyboardEvent) {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    const currentIndex = TAB_ORDER.indexOf(activeTab);
+    if (event.key === 'ArrowRight') {
       event.preventDefault();
-      switchTab(activeTab === 'rules' ? 'display' : 'rules', true);
+      const next = TAB_ORDER[(currentIndex + 1) % TAB_ORDER.length] ?? 'rules';
+      switchTab(next, true);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const prev = TAB_ORDER[(currentIndex - 1 + TAB_ORDER.length) % TAB_ORDER.length] ?? 'rules';
+      switchTab(prev, true);
     } else if (event.key === 'Home') {
       event.preventDefault();
       switchTab('rules', true);
     } else if (event.key === 'End') {
       event.preventDefault();
-      switchTab('display', true);
+      switchTab('backup', true);
     }
   }
 
@@ -140,9 +154,23 @@
     editorOpen = true;
   }
 
-  function closeEditor() {
+  async function closeEditor(restoreFocus = false) {
     editorOpen = false;
     editingRuleId = undefined;
+    if (restoreFocus) {
+      await tick();
+      addRuleBtnEl?.focus();
+    }
+  }
+
+  function handleBackupNotify(tone: 'success' | 'error', message: string) {
+    notice = { tone, message };
+  }
+
+  function handleBackupImportComplete() {
+    editorOpen = false;
+    editingRuleId = undefined;
+    now = Date.now();
   }
 
   async function handleSaveRule(
@@ -301,6 +329,20 @@
       >
         Display &amp; Behavior
       </button>
+      <button
+        bind:this={backupTabEl}
+        id="tab-backup"
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'backup'}
+        aria-controls="panel-backup"
+        tabindex={activeTab === 'backup' ? 0 : -1}
+        onclick={() => switchTab('backup')}
+        onkeydown={handleTabKeydown}
+        class="lbh-tab cursor-pointer border-0 border-r border-[#000c2d] px-5 py-3 text-[13px] font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+      >
+        Backup &amp; Restore
+      </button>
     </div>
   </nav>
 
@@ -321,7 +363,7 @@
           onclick={() => {
             notice = null;
           }}
-          class="shrink-0 cursor-pointer border border-current bg-white px-2 py-0.5 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+          class="min-h-[28px] shrink-0 cursor-pointer border border-current bg-white px-2.5 py-1 text-[11px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
         >
           Dismiss
         </button>
@@ -347,9 +389,10 @@
 
           {#if !editorOpen}
             <button
+              bind:this={addRuleBtnEl}
               type="button"
               onclick={openAddEditor}
-              class="shrink-0 cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-4 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
+              class="min-h-[36px] shrink-0 cursor-pointer rounded-none border border-[#000c2d] bg-[#25348c] px-4 py-2 text-[12px] font-bold text-white transition-colors duration-150 hover:bg-[#3244a2] active:bg-[#1c2870] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a]"
             >
               Add rule
             </button>
@@ -363,7 +406,7 @@
               {editingRule}
               {now}
               onSave={handleSaveRule}
-              onCancel={closeEditor}
+              onCancel={() => void closeEditor(true)}
             />
           {/key}
         {/if}
@@ -379,13 +422,22 @@
           onClearExpired={handleClearExpired}
         />
       </div>
-    {:else}
+    {:else if activeTab === 'display'}
       <div id="panel-display" role="tabpanel" aria-labelledby="tab-display">
         <DisplaySettings
           {settings}
           isSaving={isSavingSettings}
           onToggleGlobal={handleToggleGlobal}
           onChangeHideMode={handleChangeHideMode}
+        />
+      </div>
+    {:else}
+      <div id="panel-backup" role="tabpanel" aria-labelledby="tab-backup">
+        <BackupRestore
+          currentRuleCount={counts.all}
+          currentHideMode={settings.hideMode}
+          onNotify={handleBackupNotify}
+          onImportComplete={handleBackupImportComplete}
         />
       </div>
     {/if}

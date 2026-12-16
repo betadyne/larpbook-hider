@@ -150,7 +150,7 @@
   }
 </script>
 
-<main class="lbh-popup-bg w-[340px] text-white">
+<div class="lbh-popup-bg w-[340px] text-white">
   <header
     class="flex items-center justify-between gap-3 border-b border-[#000c2d] bg-[#2c45c1] px-4 py-3"
   >
@@ -171,7 +171,7 @@
       aria-label="Toggle Larpbook Hider filtering"
       disabled={isToggling}
       onclick={handleToggleGlobal}
-      class="inline-flex shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
+      class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
     >
       <span
         class="text-[11px] font-bold uppercase tracking-wide text-[#e3ecff]"
@@ -185,7 +185,7 @@
     </button>
   </header>
 
-  <div class="flex flex-col gap-3.5 px-4 py-3.5">
+  <main class="flex flex-col gap-3.5 px-4 py-3.5">
     <section aria-label="Active tab statistics">
       {#if tabStats.status === 'loading'}
         <div
@@ -323,5 +323,5 @@
         </svg>
       </span>
     </button>
-  </div>
-</main>
+  </main>
+</div>

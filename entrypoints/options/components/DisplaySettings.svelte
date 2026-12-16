@@ -37,7 +37,7 @@
         aria-label="Toggle Larpbook Hider filtering"
         disabled={isSaving}
         onclick={() => onToggleGlobal(!settings.globalEnabled)}
-        class="inline-flex shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-wait disabled:opacity-60"
+        class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00309a] disabled:cursor-wait disabled:opacity-60"
       >
         <span class="text-[11px] font-bold uppercase text-[#0b1636]" aria-hidden="true">
           {settings.globalEnabled ? 'On' : 'Off'}

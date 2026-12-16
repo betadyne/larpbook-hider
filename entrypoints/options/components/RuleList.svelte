@@ -144,7 +144,7 @@
             onclick={() => {
               statusFilter = item.id;
             }}
-            class="min-h-[28px] cursor-pointer border-0 bg-transparent px-0.5 py-1 text-[13px] tabular-nums underline underline-offset-[6px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white {selected
+            class="inline-flex min-h-[28px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none tabular-nums underline underline-offset-[6px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white {selected
               ? 'font-semibold text-white decoration-white decoration-2'
               : 'text-[#c8daf7] decoration-[#6f8ec7] hover:text-white hover:decoration-white'}"
           >
@@ -158,7 +158,7 @@
           type="button"
           disabled={isClearingExpired}
           onclick={handleClearExpired}
-          class="min-h-[28px] cursor-pointer border-0 bg-transparent px-0.5 py-1 text-[13px] text-[#f7d774] underline decoration-[#c7ab52] underline-offset-[6px] transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+          class="inline-flex min-h-[28px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none text-[#f7d774] underline decoration-[#c7ab52] underline-offset-[6px] transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isClearingExpired ? 'Clearing...' : 'Clear expired'}
         </button>
@@ -269,7 +269,7 @@
               type="button"
               disabled={isBusy}
               onclick={() => onEdit(rule)}
-              class="min-h-[28px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex min-h-[28px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               Edit
             </button>
@@ -277,7 +277,7 @@
               type="button"
               disabled={isBusy}
               onclick={() => handleDelete(rule)}
-              class="min-h-[28px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-[#ffb4b4] hover:decoration-[#ffb4b4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex min-h-[28px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-[#ffb4b4] hover:decoration-[#ffb4b4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               Delete
             </button>

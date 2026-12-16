@@ -172,7 +172,7 @@
       class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-2 border-0 bg-transparent py-0.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-70"
     >
       <span
-        class="font-mono text-[11px] font-medium uppercase tracking-wide text-[#dce8ff]"
+        class="min-w-[24px] text-right font-mono text-[11px] font-medium uppercase leading-none tracking-wide text-[#dce8ff]"
         aria-hidden="true"
       >
         {globalEnabled ? 'On' : 'Off'}
@@ -188,15 +188,15 @@
       {#if tabStats.status === 'loading'}
         <div
           aria-busy="true"
-          class="flex min-h-[48px] items-center rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] text-[#b8cbeb]"
+          class="flex min-h-[44px] items-center rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] leading-none text-[#b8cbeb]"
         >
           Checking active tab...
         </div>
       {:else if tabStats.status === 'connected'}
         <div
-          class="flex items-center justify-between gap-3 rounded-[4px] bg-[#162c58] px-3.5 py-2.5"
+          class="flex min-h-[44px] items-center justify-between gap-3 rounded-[4px] bg-[#162c58] px-3.5 py-2.5"
         >
-          <span class="text-[12.5px] font-medium leading-snug text-[#dce8ff]">
+          <span class="text-[12.5px] font-medium leading-none text-[#dce8ff]">
             {globalEnabled ? 'Hidden on this tab' : 'Paused on this tab'}
           </span>
           <output
@@ -212,13 +212,13 @@
       {:else if tabStats.status === 'reload_required'}
         <div
           role="status"
-          class="flex items-start gap-2.5 rounded-[4px] border border-[#f7d774] bg-[#2a2b20] px-3 py-2.5 text-[12px] leading-snug text-[#fff6cf]"
+          class="flex min-h-[44px] items-center gap-2.5 rounded-[4px] border border-[#f7d774] bg-[#2a2b20] px-3.5 py-2.5 text-[12px] leading-snug text-[#fff6cf]"
         >
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"
             fill="none"
-            class="mt-0.5 h-4 w-4 shrink-0 stroke-[#f7d774]"
+            class="h-4 w-4 shrink-0 stroke-[#f7d774]"
             stroke-width="1.75"
             stroke-linecap="square"
             stroke-linejoin="miter"
@@ -231,7 +231,7 @@
         </div>
       {:else}
         <div
-          class="rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] leading-snug text-[#b8cbeb]"
+          class="flex min-h-[44px] items-center rounded-[4px] bg-[#162c58] px-3.5 py-2.5 text-[12.5px] leading-snug text-[#b8cbeb]"
         >
           Open Facebook to view active tab stats
         </div>
@@ -304,20 +304,22 @@
     </form>
 
     <div class="flex items-center justify-between gap-2 border-t border-[#355187] pt-3">
-      <span class="font-mono text-[11.5px] tabular-nums text-[#b8cbeb]">
+      <span class="font-mono text-[11.5px] leading-none tabular-nums text-[#b8cbeb]">
         {activeRuleCount === 1 ? '1 active rule' : `${activeRuleCount} active rules`}
       </span>
       <button
         type="button"
         onclick={handleOpenOptions}
-        class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent px-1 py-1 text-[12.5px] font-medium text-white underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="group inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 border-0 bg-transparent px-0 py-1 text-[12.5px] font-medium leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        <span>Manage rules &amp; settings</span>
+        <span class="underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 group-hover:decoration-white">
+          Manage rules &amp; settings
+        </span>
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
           fill="none"
-          class="h-3.5 w-3.5 stroke-current"
+          class="h-3.5 w-3.5 shrink-0 stroke-current"
           stroke-width="1.75"
           stroke-linecap="square"
           stroke-linejoin="miter"

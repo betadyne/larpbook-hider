@@ -128,7 +128,7 @@
     <button
       type="button"
       onclick={onCancel}
-      class="min-h-[28px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      class="inline-flex min-h-[28px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[12.5px] leading-none text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       Close
     </button>
@@ -195,13 +195,13 @@
         <div class="mt-2.5 grid grid-cols-2 gap-2.5">
           {#each ACTIVE_MUTE_SCOPES as scope}
             <label
-              class="flex cursor-pointer items-center gap-2 text-[12.5px] text-white select-none"
+              class="flex cursor-pointer items-center gap-2 text-[12.5px] leading-none text-white select-none"
             >
               <input
                 type="checkbox"
                 checked={scopes.includes(scope)}
                 onchange={() => toggleScope(scope)}
-                class="h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="h-4 w-4 shrink-0 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               />
               <span>{SCOPE_LABELS[scope]}</span>
             </label>
@@ -219,9 +219,9 @@
         {/if}
       </fieldset>
 
-      <fieldset class="m-0 flex flex-col justify-between gap-2.5 border-0 p-0">
+      <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
         <legend class="text-[12.5px] font-semibold text-white">Mute duration</legend>
-        <div class="mt-2 flex flex-col gap-1.5">
+        <div class="mt-2.5 flex flex-col gap-1.5">
           <label for="lbh-rule-duration" class="sr-only">Mute duration</label>
           <select
             id="lbh-rule-duration"
@@ -271,11 +271,11 @@
               matchWholeWord = event.currentTarget.checked;
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed"
+            class="mt-[1px] h-4 w-4 shrink-0 accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed"
           />
-          <span class="flex flex-col">
-            <span class="font-semibold">Whole word</span>
-            <span class="text-[11.5px] text-[#b8cbeb]">
+          <span class="flex flex-col gap-0.5">
+            <span class="font-semibold leading-[18px]">Whole word</span>
+            <span class="text-[11.5px] leading-snug text-[#b8cbeb]">
               {isRegex ? 'Plain text only (disabled in regex)' : 'Match full words only'}
             </span>
           </span>
@@ -288,11 +288,13 @@
             onchange={() => {
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            class="mt-[1px] h-4 w-4 shrink-0 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
-          <span class="flex flex-col">
-            <span class="font-semibold">Case sensitive</span>
-            <span class="text-[11.5px] text-[#b8cbeb]">Distinguish uppercase and lowercase</span>
+          <span class="flex flex-col gap-0.5">
+            <span class="font-semibold leading-[18px]">Case sensitive</span>
+            <span class="text-[11.5px] leading-snug text-[#b8cbeb]">
+              Distinguish uppercase and lowercase
+            </span>
           </span>
         </label>
 
@@ -303,11 +305,11 @@
             onchange={() => {
               submitError = null;
             }}
-            class="mt-0.5 h-4 w-4 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            class="mt-[1px] h-4 w-4 shrink-0 cursor-pointer accent-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
-          <span class="flex flex-col">
-            <span class="font-semibold">Regex mode</span>
-            <span class="font-mono text-[11.5px] tabular-nums text-[#b8cbeb]">
+          <span class="flex flex-col gap-0.5">
+            <span class="font-semibold leading-[18px]">Regex mode</span>
+            <span class="font-mono text-[11.5px] leading-snug tabular-nums text-[#b8cbeb]">
               {regexCount} / {MAX_REGEX_RULES} regex rules used
             </span>
           </span>
@@ -328,7 +330,7 @@
       <button
         type="button"
         onclick={onCancel}
-        class="min-h-[34px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="inline-flex min-h-[34px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Cancel
       </button>

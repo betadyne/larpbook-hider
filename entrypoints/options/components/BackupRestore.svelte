@@ -229,7 +229,7 @@
           disabled={isImporting}
           onchange={handleFileChange}
           aria-describedby="lbh-import-file-feedback"
-          class="block w-full cursor-pointer rounded-[4px] border border-[#4a68a2] bg-[#102246] px-2.5 py-2 text-[12.5px] text-[#dce8ff] file:mr-3 file:cursor-pointer file:rounded-[3px] file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-[#162c58] hover:file:bg-[#e8f0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+          class="block w-full cursor-pointer rounded-[4px] border border-[#4a68a2] bg-[#102246] p-2 text-[12.5px] text-[#dce8ff] file:mr-3 file:cursor-pointer file:rounded-[3px] file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-[#162c58] hover:file:bg-[#e8f0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
         />
         {#if fileError}
           <p
@@ -267,7 +267,7 @@
           <button
             type="button"
             onclick={clearSelectedFile}
-            class="min-h-[28px] shrink-0 cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#d1fae5] underline decoration-[#6ee7b7] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[12.5px] leading-none text-[#d1fae5] underline decoration-[#6ee7b7] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             Clear file
           </button>
@@ -292,11 +292,13 @@
                 importMode = 'merge';
                 confirmingReplace = false;
               }}
-              class="mt-0.5 h-4 w-4 cursor-pointer accent-white"
+              class="mt-[1px] h-4 w-4 shrink-0 cursor-pointer accent-white"
             />
-            <span class="flex flex-col">
-              <span class="text-[13px] font-semibold text-white">Merge (Default)</span>
-              <span class="mt-0.5 text-[12px] leading-snug text-[#b8cbeb]">
+            <span class="flex flex-col gap-0.5">
+              <span class="text-[13px] font-semibold leading-[18px] text-white">
+                Merge (Default)
+              </span>
+              <span class="text-[12px] leading-snug text-[#b8cbeb]">
                 Adds non-duplicate rules and keeps your local feed hide mode.
               </span>
             </span>
@@ -317,11 +319,11 @@
                 importMode = 'replace';
                 confirmingReplace = false;
               }}
-              class="mt-0.5 h-4 w-4 cursor-pointer accent-[#f7d774]"
+              class="mt-[1px] h-4 w-4 shrink-0 cursor-pointer accent-[#f7d774]"
             />
-            <span class="flex flex-col">
-              <span class="text-[13px] font-semibold text-white">Replace all</span>
-              <span class="mt-0.5 text-[12px] leading-snug text-[#b8cbeb]">
+            <span class="flex flex-col gap-0.5">
+              <span class="text-[13px] font-semibold leading-[18px] text-white">Replace all</span>
+              <span class="text-[12px] leading-snug text-[#b8cbeb]">
                 Overwrites existing rules and restores the backup hide mode if present.
               </span>
             </span>
@@ -353,7 +355,7 @@
               onclick={() => {
                 confirmingReplace = false;
               }}
-              class="min-h-[34px] cursor-pointer border-0 bg-transparent px-1 py-1 text-[13px] text-[#fff6cf] underline decoration-[#c7ab52] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              class="inline-flex min-h-[34px] cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[13px] leading-none text-[#fff6cf] underline decoration-[#c7ab52] underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Cancel
             </button>

@@ -307,7 +307,7 @@
         tabindex={activeTab === 'rules' ? 0 : -1}
         onclick={() => switchTab('rules')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Mute Rules ({counts.all})
       </button>
@@ -321,7 +321,7 @@
         tabindex={activeTab === 'display' ? 0 : -1}
         onclick={() => switchTab('display')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Display &amp; Behavior
       </button>
@@ -335,7 +335,7 @@
         tabindex={activeTab === 'backup' ? 0 : -1}
         onclick={() => switchTab('backup')}
         onkeydown={handleTabKeydown}
-        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-1 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Backup &amp; Restore
       </button>
@@ -359,7 +359,7 @@
           onclick={() => {
             notice = null;
           }}
-          class="min-h-[28px] shrink-0 cursor-pointer border-0 bg-transparent px-1 py-1 text-[12.5px] text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          class="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center border-0 bg-transparent px-0 py-1 text-[12.5px] leading-none text-[#dce8ff] underline decoration-[#7b99d1] underline-offset-4 transition-colors duration-150 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Dismiss
         </button>

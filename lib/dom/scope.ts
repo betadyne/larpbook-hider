@@ -28,10 +28,15 @@ const DIRECT_PATH_PATTERNS = [
 
 const DIRECT_QUERY_PARAMS = ['story_fbid', 'fbid', 'pfbid', 'multi_permalinks'] as const;
 
-const COMPOSER_ARIA_RE = /\b(?:create|edit)\s+post\b/i;
-const COMPOSER_HEADING_RE = /^(?:create|edit)\s+post$/i;
-const COMPOSER_TEXTBOX_RE = /what['\u2019]s on your mind|write a post|create a public post/i;
-const COMMENT_ARIA_RE = /^(?:comment|reply)\s+by\b/i;
+const COMPOSER_ARIA_RE = /\b(?:(?:create|edit)\s+post|(?:buat|edit)\s+postingan)\b/i;
+const COMPOSER_HEADING_RE = /^(?:(?:create|edit)\s+post|(?:buat|edit)\s+postingan)$/i;
+const COMPOSER_TEXTBOX_RE =
+  /what['\u2019]s on your mind|write a post|create a public post|apa yang anda pikirkan|tulis postingan|buat postingan publik/i;
+const COMMENT_ARIA_RE = /^(?:(?:comment|reply)\s+by|(?:komentar|balasan)\s+oleh)\b/i;
+
+export function isElementNode(node: Node | null | undefined): node is Element {
+  return node !== null && node !== undefined && node.nodeType === Node.ELEMENT_NODE;
+}
 
 function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) {
@@ -144,7 +149,7 @@ export function isQualifyingPostModal(dialog: Element): boolean {
 }
 
 export function resolvePostContainer(node: Node): Element | null {
-  const start = node instanceof Element ? node : node.parentElement;
+  const start = isElementNode(node) ? node : node.parentElement;
   if (!start) {
     return null;
   }

@@ -164,6 +164,36 @@ describe('scope detection', () => {
       expect(isQualifyingPostModal(editDialog)).toBe(false);
       expect(isComposerDialog(curlyDialog)).toBe(true);
       expect(isQualifyingPostModal(curlyDialog)).toBe(false);
+
+      const idComposer = document.createElement('div');
+      idComposer.setAttribute('role', 'dialog');
+      const idHeading = document.createElement('h2');
+      idHeading.textContent = 'Buat postingan';
+      const idBox = document.createElement('div');
+      idBox.setAttribute('contenteditable', 'true');
+      idBox.setAttribute('role', 'textbox');
+      idBox.setAttribute('aria-label', 'Apa yang Anda pikirkan, Bibin?');
+      const idPreview = document.createElement('div');
+      idPreview.setAttribute('role', 'article');
+      idComposer.append(idHeading, idBox, idPreview);
+
+      const idPostModal = document.createElement('div');
+      idPostModal.setAttribute('role', 'dialog');
+      const idPostHeading = document.createElement('h2');
+      idPostHeading.textContent = 'Postingan Boby';
+      const idPostArticle = document.createElement('div');
+      idPostArticle.setAttribute('role', 'article');
+      idPostArticle.textContent = 'Juara di hati rakyat';
+      const idCommentBox = document.createElement('div');
+      idCommentBox.setAttribute('contenteditable', 'true');
+      idCommentBox.setAttribute('role', 'textbox');
+      idCommentBox.setAttribute('aria-label', 'Tulis komentar...');
+      idPostModal.append(idPostHeading, idPostArticle, idCommentBox);
+
+      expect(isComposerDialog(idComposer)).toBe(true);
+      expect(isQualifyingPostModal(idComposer)).toBe(false);
+      expect(isComposerDialog(idPostModal)).toBe(false);
+      expect(isQualifyingPostModal(idPostModal)).toBe(true);
     });
 
     it('excludes non-post dialogs lacking a top-level post article', () => {
@@ -212,6 +242,15 @@ describe('scope detection', () => {
       detachedPost.setAttribute('role', 'article');
       expect(isCommentArticle(detachedPost)).toBe(false);
       expect(isTopLevelPostContainer(detachedPost)).toBe(true);
+
+      const idComment = document.createElement('div');
+      idComment.setAttribute('role', 'article');
+      idComment.setAttribute('aria-label', 'Komentar oleh Ryan 20 jam yang lalu');
+      const idReply = document.createElement('div');
+      idReply.setAttribute('role', 'article');
+      idReply.setAttribute('aria-label', 'Balasan oleh Bob');
+      expect(isCommentArticle(idComment)).toBe(true);
+      expect(isCommentArticle(idReply)).toBe(true);
     });
 
     it('resolves qualifying post modals as direct even over home or search URLs', () => {

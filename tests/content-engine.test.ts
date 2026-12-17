@@ -306,4 +306,64 @@ describe('content script engine', () => {
     await flushDomAndRaf();
     expect(post3.hasAttribute('data-lbh')).toBe(false);
   });
+
+  it('hides dynamically hydrated modals and posts even when instanceof Element is false (Firefox XrayWrapper)', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-juara', pattern: 'Juara' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    await startContentEngine(ctx);
+
+    const OriginalElement = globalThis.Element;
+    class ForeignRealmElement {}
+    Object.defineProperty(globalThis, 'Element', {
+      value: ForeignRealmElement,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      const modalPost = document.createElement('div');
+      modalPost.setAttribute('role', 'article');
+      const body = document.createElement('div');
+      body.textContent = 'Juara di hati rakyat';
+      modalPost.append(body);
+      dialog.append(modalPost);
+
+      const feedPost = createFeedPost('Kandidat juara musim ini');
+      document.body.append(dialog, feedPost);
+      await flushDomAndRaf();
+
+      expect(modalPost.getAttribute('data-lbh')).toBe('overlay');
+      expect(feedPost.getAttribute('data-lbh')).toBe('hidden');
+      expect(sendMessageSpy).toHaveBeenLastCalledWith({ type: 'UPDATE_COUNT', count: 2 });
+    } finally {
+      Object.defineProperty(globalThis, 'Element', {
+        value: OriginalElement,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
+
+  it('evaluates containers when role="article" is added via setAttribute after initial mount', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-late-role', pattern: 'Juara' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    const lateNode = document.createElement('div');
+    lateNode.textContent = 'Juara di hati rakyat';
+    document.body.append(lateNode);
+
+    await startContentEngine(ctx);
+    expect(lateNode.hasAttribute('data-lbh')).toBe(false);
+
+    lateNode.setAttribute('role', 'article');
+    await flushDomAndRaf();
+    expect(lateNode.getAttribute('data-lbh')).toBe('hidden');
+  });
 });

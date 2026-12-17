@@ -18,7 +18,12 @@ import {
   restoreContainer,
   updateFeedHideMode,
 } from './hider';
-import { findPostContainers, resolveElementScope, resolvePostContainer } from './scope';
+import {
+  findPostContainers,
+  isElementNode,
+  resolveElementScope,
+  resolvePostContainer,
+} from './scope';
 
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
@@ -32,16 +37,21 @@ function isGetCountMessage(value: unknown): value is PopupToContentMessage {
 
 function isUiElement(node: Node): boolean {
   return (
-    node instanceof Element &&
+    isElementNode(node) &&
     (node.hasAttribute('data-lbh-ui') || node.closest('[data-lbh-ui]') !== null)
   );
 }
 
 function removedHiddenContainer(node: Node): boolean {
-  if (!(node instanceof Element)) {
+  if (!isElementNode(node)) {
     return false;
   }
   return node.hasAttribute('data-lbh') || node.querySelector('[data-lbh]') !== null;
+}
+
+function extractLocationHref(event: Event): string {
+  const candidate = (event as { readonly newUrl?: { readonly href?: unknown } }).newUrl?.href;
+  return typeof candidate === 'string' && candidate.length > 0 ? candidate : window.location.href;
 }
 
 export async function startContentEngine(ctx: ContentScriptContext): Promise<void> {
@@ -242,6 +252,13 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
         continue;
       }
 
+      if (mutation.type === 'attributes') {
+        if (isElementNode(mutation.target) && !isUiElement(mutation.target)) {
+          pendingNodes.add(mutation.target);
+        }
+        continue;
+      }
+
       for (const removed of mutation.removedNodes) {
         if (removedHiddenContainer(removed)) {
           needsCountReconcile = true;
@@ -251,7 +268,7 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       let hasNonUiElementAddition = false;
       let hasTextAddition = false;
       for (const added of mutation.addedNodes) {
-        if (added instanceof Element && !isUiElement(added)) {
+        if (isElementNode(added) && !isUiElement(added)) {
           pendingNodes.add(added);
           hasNonUiElementAddition = true;
         } else if (added.nodeType === Node.TEXT_NODE) {
@@ -260,7 +277,7 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       }
 
       if (
-        mutation.target instanceof Element &&
+        isElementNode(mutation.target) &&
         (hasTextAddition ||
           (hasNonUiElementAddition && resolvePostContainer(mutation.target) !== null))
       ) {
@@ -269,7 +286,7 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
     }
 
     if ((pendingNodes.size > 0 || needsCountReconcile) && rafId === null) {
-      rafId = ctx.requestAnimationFrame(flushPendingBatch);
+      rafId = window.requestAnimationFrame(flushPendingBatch);
     }
   });
 
@@ -282,13 +299,13 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       childList: true,
       subtree: true,
       characterData: true,
+      attributes: true,
+      attributeFilter: ['role'],
     });
   }
 
   ctx.addEventListener(window, 'wxt:locationchange', (event) => {
-    const nextHref =
-      'newUrl' in event && event.newUrl instanceof URL ? event.newUrl.href : window.location.href;
-    currentUrl = nextHref;
+    currentUrl = extractLocationHref(event);
     processedSignatures = new WeakMap<Element, number>();
     revealedPosts = new WeakMap<Element, string>();
     scanAllContainers();

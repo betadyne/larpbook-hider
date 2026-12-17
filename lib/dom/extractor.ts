@@ -1,6 +1,6 @@
 import { normalizeText, truncateCodePoints } from '../matcher/normalizer';
 import { MAX_SCAN_CODE_POINTS } from '../types';
-import { resolveUrlScope } from './scope';
+import { decodeQueryComponent, resolveUrlScope } from './scope';
 
 const EXCLUDED_TAGS = new Set([
   'FORM',
@@ -156,18 +156,32 @@ function canonicalizePermalink(rawHref: string): string | null {
     return null;
   }
 
-  const keptParams = new URLSearchParams();
-  for (const [key, value] of parsed.searchParams.entries()) {
+  const rawSearch = parsed.search.startsWith('?') ? parsed.search.slice(1) : parsed.search;
+  if (rawSearch.length === 0) {
+    return parsed.pathname;
+  }
+
+  const keptPairs: string[] = [];
+  const pairs = rawSearch.split('&');
+  for (let i = 0; i < pairs.length; i += 1) {
+    const pair = pairs[i];
+    if (!pair) {
+      continue;
+    }
+    const eqIndex = pair.indexOf('=');
+    const rawKey = eqIndex === -1 ? pair : pair.slice(0, eqIndex);
+    const rawValue = eqIndex === -1 ? '' : pair.slice(eqIndex + 1);
+    const key = decodeQueryComponent(rawKey);
     const isTracking = TRACKING_PARAM_PREFIXES.some(
       (prefix) => key === prefix || key.startsWith(`${prefix}[`),
     );
     if (!isTracking) {
-      keptParams.append(key, value);
+      const value = decodeQueryComponent(rawValue);
+      keptPairs.push(`${encodeURIComponent(key)}=${encodeURIComponent(value)}`);
     }
   }
 
-  const query = keptParams.toString();
-  return query.length > 0 ? `${parsed.pathname}?${query}` : parsed.pathname;
+  return keptPairs.length > 0 ? `${parsed.pathname}?${keptPairs.join('&')}` : parsed.pathname;
 }
 
 export function getPostIdentityKey(
@@ -176,8 +190,9 @@ export function getPostIdentityKey(
   signature: number,
 ): string {
   const anchors = container.querySelectorAll('a[href]');
-  for (const anchor of anchors) {
-    if (anchor.closest('[data-lbh-ui]') !== null) {
+  for (let i = 0; i < anchors.length; i += 1) {
+    const anchor = anchors[i];
+    if (!anchor || anchor.closest('[data-lbh-ui]') !== null) {
       continue;
     }
     const ownerArticle = anchor.closest('[role="article"]');

@@ -3,6 +3,7 @@ import {
   findPostContainers,
   isCommentArticle,
   isComposerDialog,
+  isDirectPhotoUrl,
   isQualifyingPostModal,
   isTopLevelPostContainer,
   resolveElementScope,
@@ -279,6 +280,124 @@ describe('scope detection', () => {
       );
       expect(resolveElementScope(feedPost, 'https://www.facebook.com/reel/999')).toBeNull();
       expect(resolveElementScope(nonPostDialog, 'https://www.facebook.com/')).toBeNull();
+    });
+  });
+
+  describe('direct photo post container detection', () => {
+    it('identifies only /photo and /photo.php direct routes via isDirectPhotoUrl', () => {
+      expect(isDirectPhotoUrl('https://www.facebook.com/photo/?fbid=123&set=a.456')).toBe(true);
+      expect(isDirectPhotoUrl('https://www.facebook.com/photo?fbid=123')).toBe(true);
+      expect(isDirectPhotoUrl('https://web.facebook.com/photo.php?fbid=123')).toBe(true);
+      expect(isDirectPhotoUrl('https://www.facebook.com/')).toBe(false);
+      expect(isDirectPhotoUrl('https://www.facebook.com/groups/12345')).toBe(false);
+      expect(isDirectPhotoUrl('https://www.facebook.com/groups/12345/posts/67890')).toBe(false);
+      expect(isDirectPhotoUrl('https://www.facebook.com/search/photos/?q=cat')).toBe(false);
+      expect(isDirectPhotoUrl('https://www.facebook.com/somepage/photos/')).toBe(false);
+    });
+
+    it('targets the dedicated wrapper div containing [role="main"] and [role="complementary"] on /photo routes', () => {
+      const photoUrl = 'https://www.facebook.com/photo/?fbid=123&set=a.456';
+      const wrapper = document.createElement('div');
+
+      const stage = document.createElement('div');
+      stage.setAttribute('role', 'main');
+      const img = document.createElement('img');
+      img.setAttribute('alt', 'Photo preview');
+      stage.append(img);
+
+      const sidebar = document.createElement('div');
+      sidebar.setAttribute('role', 'complementary');
+      const caption = document.createElement('p');
+      caption.textContent = 'Photo caption with spoiler';
+      const labeledComment = document.createElement('div');
+      labeledComment.setAttribute('role', 'article');
+      labeledComment.setAttribute('aria-label', 'Comment by Alice');
+      labeledComment.textContent = 'Comment text';
+      const unlabeledComment = document.createElement('div');
+      unlabeledComment.setAttribute('role', 'article');
+      unlabeledComment.textContent = 'Localized comment text';
+      sidebar.append(caption, labeledComment, unlabeledComment);
+
+      wrapper.append(stage, sidebar);
+      document.body.append(wrapper);
+
+      expect(findPostContainers(document, photoUrl)).toEqual([wrapper]);
+      expect(resolvePostContainer(caption, photoUrl)).toBe(wrapper);
+      expect(resolvePostContainer(sidebar, photoUrl)).toBe(wrapper);
+      expect(resolvePostContainer(labeledComment, photoUrl)).toBe(wrapper);
+      expect(resolvePostContainer(unlabeledComment, photoUrl)).toBe(wrapper);
+      expect(resolveElementScope(wrapper, photoUrl)).toBe('direct');
+    });
+
+    it('falls back to [role="complementary"] when parent includes page chrome or navigation', () => {
+      const photoUrl = 'https://www.facebook.com/photo.php?fbid=999';
+      const page = document.createElement('div');
+
+      const navbar = document.createElement('div');
+      navbar.setAttribute('role', 'banner');
+      navbar.textContent = 'Facebook';
+
+      const stage = document.createElement('div');
+      stage.setAttribute('role', 'main');
+
+      const sidebar = document.createElement('div');
+      sidebar.setAttribute('role', 'complementary');
+      const caption = document.createElement('div');
+      caption.textContent = 'Photo caption';
+      sidebar.append(caption);
+
+      page.append(navbar, stage, sidebar);
+      document.body.append(page);
+
+      expect(findPostContainers(document, photoUrl)).toEqual([sidebar]);
+      expect(resolvePostContainer(caption, photoUrl)).toBe(sidebar);
+      expect(resolveElementScope(sidebar, photoUrl)).toBe('direct');
+    });
+
+    it('does not activate photo container fallback when a top-level post [role="article"] exists', () => {
+      const photoUrl = 'https://www.facebook.com/photo/?fbid=123';
+      const wrapper = document.createElement('div');
+      const stage = document.createElement('div');
+      stage.setAttribute('role', 'main');
+      const postArticle = document.createElement('div');
+      postArticle.setAttribute('role', 'article');
+      postArticle.textContent = 'Top-level article post';
+      stage.append(postArticle);
+
+      const sidebar = document.createElement('div');
+      sidebar.setAttribute('role', 'complementary');
+      sidebar.textContent = 'Sidebar text';
+
+      wrapper.append(stage, sidebar);
+      document.body.append(wrapper);
+
+      expect(findPostContainers(document, photoUrl)).toEqual([postArticle]);
+      expect(resolvePostContainer(sidebar, photoUrl)).toBeNull();
+    });
+
+    it('never matches [role="complementary"] or [role="main"] on Home, Groups, or Search routes', () => {
+      const wrapper = document.createElement('div');
+      const main = document.createElement('div');
+      main.setAttribute('role', 'main');
+      const sidebar = document.createElement('div');
+      sidebar.setAttribute('role', 'complementary');
+      const sidebarText = document.createElement('span');
+      sidebarText.textContent = 'Sponsored sidebar spoiler';
+      sidebar.append(sidebarText);
+      wrapper.append(main, sidebar);
+      document.body.append(wrapper);
+
+      const nonPhotoUrls = [
+        'https://www.facebook.com/',
+        'https://www.facebook.com/groups/12345',
+        'https://www.facebook.com/search/photos/?q=spoiler',
+        'https://www.facebook.com/groups/12345/posts/67890',
+      ];
+      for (const url of nonPhotoUrls) {
+        expect(findPostContainers(document, url), url).toEqual([]);
+        expect(resolvePostContainer(sidebarText, url), url).toBeNull();
+        expect(resolvePostContainer(sidebar, url), url).toBeNull();
+      }
     });
   });
 });

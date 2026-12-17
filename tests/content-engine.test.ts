@@ -3,6 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { startContentEngine } from '../lib/dom/engine';
 import { countHiddenContainers } from '../lib/dom/hider';
+import { rulesItem } from '../lib/storage-items';
 import type { ExtensionSettings, MuteRule } from '../lib/types';
 
 function makeRule(overrides: Partial<MuteRule> & { id: string; pattern: string }): MuteRule {
@@ -365,5 +366,273 @@ describe('content script engine', () => {
     lateNode.setAttribute('role', 'article');
     await flushDomAndRaf();
     expect(lateNode.getAttribute('data-lbh')).toBe('hidden');
+  });
+
+  it('responds synchronously to GET_COUNT while initial storage load is still pending and cleans up on early invalidation', async () => {
+    let resolveRules!: (rules: MuteRule[]) => void;
+    const pendingRules = new Promise<MuteRule[]>((resolve) => {
+      resolveRules = resolve;
+    });
+    vi.spyOn(rulesItem, 'getValue').mockReturnValueOnce(pendingRules);
+
+    const post = createFeedPost('Pending load spoiler');
+    document.body.append(post);
+
+    const enginePromise = startContentEngine(ctx);
+
+    let earlyResponse: unknown;
+    fakeBrowser.runtime.onMessage.trigger({ type: 'GET_COUNT' }, {} as never, (response) => {
+      earlyResponse = response;
+    });
+    expect(earlyResponse).toEqual({ count: 0 });
+
+    resolveRules([makeRule({ id: 'r-pending', pattern: 'spoiler' })]);
+    await enginePromise;
+
+    expect(post.getAttribute('data-lbh')).toBe('hidden');
+
+    let readyResponse: unknown;
+    fakeBrowser.runtime.onMessage.trigger({ type: 'GET_COUNT' }, {} as never, (response) => {
+      readyResponse = response;
+    });
+    expect(readyResponse).toEqual({ count: 1 });
+
+    // Also verify early invalidation while storage is still pending removes the onMessage listener.
+    const ctx2 = new ContentScriptContext('content');
+    let resolvePending2!: (rules: MuteRule[]) => void;
+    const pendingRules2 = new Promise<MuteRule[]>((resolve) => {
+      resolvePending2 = resolve;
+    });
+    vi.spyOn(rulesItem, 'getValue').mockReturnValueOnce(pendingRules2);
+    const enginePromise2 = startContentEngine(ctx2);
+
+    ctx.notifyInvalidated();
+    ctx2.notifyInvalidated();
+    resolvePending2([]);
+    await enginePromise2;
+
+    let afterInvalidated: unknown;
+    fakeBrowser.runtime.onMessage.trigger({ type: 'GET_COUNT' }, {} as never, (response) => {
+      afterInvalidated = response;
+    });
+    expect(afterInvalidated).toBeUndefined();
+  });
+
+  it('syncs currentUrl with window.location.href before wxt:locationchange fires and still honors event.newUrl', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-groups', pattern: 'spoiler', scopes: ['groups'] })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    let locationEventType: string | null = null;
+    const addListenerSpy = vi.spyOn(window, 'addEventListener');
+
+    await startContentEngine(ctx);
+
+    for (const call of addListenerSpy.mock.calls) {
+      if (typeof call[0] === 'string' && call[0].includes('locationchange')) {
+        locationEventType = call[0];
+      }
+    }
+    expect(locationEventType).not.toBeNull();
+
+    window.history.replaceState(null, '', '/groups/12345');
+    const groupPost = createFeedPost('Group feed spoiler');
+    document.body.append(groupPost);
+    await flushDomAndRaf();
+
+    expect(groupPost.getAttribute('data-lbh')).toBe('hidden');
+    expect(countHiddenContainers(document)).toBe(1);
+
+    const locationEvent = new Event(locationEventType ?? 'wxt:locationchange');
+    Object.defineProperty(locationEvent, 'newUrl', {
+      value: new URL('https://www.facebook.com/reel/999'),
+    });
+    window.dispatchEvent(locationEvent);
+
+    expect(groupPost.hasAttribute('data-lbh')).toBe(false);
+    expect(countHiddenContainers(document)).toBe(0);
+  });
+
+  it('handles dynamically hydrated caption mutations inside [role="complementary"] on /photo.php?fbid=...', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-photo-php', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    window.history.replaceState(null, '', '/photo.php?fbid=777');
+
+    const wrapper = document.createElement('div');
+    const stage = document.createElement('div');
+    stage.setAttribute('role', 'main');
+    const sidebar = document.createElement('div');
+    sidebar.setAttribute('role', 'complementary');
+    const caption = document.createElement('div');
+    caption.textContent = 'Loading...';
+    sidebar.append(caption);
+    wrapper.append(stage, sidebar);
+    document.body.append(wrapper);
+
+    await startContentEngine(ctx);
+    expect(wrapper.hasAttribute('data-lbh')).toBe(false);
+
+    caption.textContent = 'Hydrated spoiler caption';
+    await flushDomAndRaf();
+
+    expect(wrapper.getAttribute('data-lbh')).toBe('overlay');
+    expect(countHiddenContainers(document)).toBe(1);
+  });
+
+  it('overlays matching /photo/?fbid=... caption, ignores comment articles, reveals on See anyway, and skips Home sidebar', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-photo', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    window.history.replaceState(null, '', '/photo/?fbid=12345&set=a.67890');
+
+    const wrapper = document.createElement('div');
+    const stage = document.createElement('div');
+    stage.setAttribute('role', 'main');
+    const photoImg = document.createElement('img');
+    photoImg.setAttribute('alt', 'May be an image of text');
+    stage.append(photoImg);
+
+    const sidebar = document.createElement('div');
+    sidebar.setAttribute('role', 'complementary');
+    const author = document.createElement('div');
+    author.textContent = 'Author Name';
+    const caption = document.createElement('div');
+    caption.textContent = 'Photo caption with spoiler alert';
+    const comment = document.createElement('div');
+    comment.setAttribute('role', 'article');
+    comment.setAttribute('aria-label', 'Comment by Alice');
+    comment.textContent = 'First comment';
+    sidebar.append(author, caption, comment);
+    wrapper.append(stage, sidebar);
+    document.body.append(wrapper);
+
+    await startContentEngine(ctx);
+
+    expect(wrapper.getAttribute('data-lbh')).toBe('overlay');
+    expect(countHiddenContainers(document)).toBe(1);
+    const overlay = wrapper.querySelector('[data-lbh-ui="overlay"]');
+    expect(overlay?.textContent).toContain('This post is hidden by the extension');
+
+    const seeAnywayBtn = overlay?.querySelector('button[type="button"]') as HTMLButtonElement;
+    expect(seeAnywayBtn.textContent).toBe('See anyway');
+    seeAnywayBtn.click();
+
+    expect(wrapper.hasAttribute('data-lbh')).toBe(false);
+    expect(countHiddenContainers(document)).toBe(0);
+
+    const newComment = document.createElement('div');
+    newComment.setAttribute('role', 'article');
+    newComment.textContent = 'Late comment mentioning spoiler';
+    sidebar.append(newComment);
+    await flushDomAndRaf();
+    expect(wrapper.hasAttribute('data-lbh')).toBe(false);
+    expect(newComment.hasAttribute('data-lbh')).toBe(false);
+  });
+
+  it('does not hide /photo/?fbid=... when matching text only appears inside comment articles', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-photo-comment', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    window.history.replaceState(null, '', '/photo/?fbid=54321');
+
+    const wrapper = document.createElement('div');
+    const stage = document.createElement('div');
+    stage.setAttribute('role', 'main');
+    const sidebar = document.createElement('div');
+    sidebar.setAttribute('role', 'complementary');
+    const caption = document.createElement('div');
+    caption.textContent = 'Clean sunrise landscape photo';
+    const comment = document.createElement('div');
+    comment.setAttribute('role', 'article');
+    comment.textContent = 'Comment containing spoiler text';
+    sidebar.append(caption, comment);
+    wrapper.append(stage, sidebar);
+    document.body.append(wrapper);
+
+    await startContentEngine(ctx);
+
+    expect(wrapper.hasAttribute('data-lbh')).toBe(false);
+    expect(sidebar.hasAttribute('data-lbh')).toBe(false);
+    expect(comment.hasAttribute('data-lbh')).toBe(false);
+    expect(countHiddenContainers(document)).toBe(0);
+  });
+
+  it('does not hide [role="complementary"] sidebar on Home Feed even when it contains a muted keyword', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-home-sidebar', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    window.history.replaceState(null, '', '/');
+
+    const layout = document.createElement('div');
+    const main = document.createElement('div');
+    main.setAttribute('role', 'main');
+    const feedPost = createFeedPost('Clean home post');
+    main.append(feedPost);
+
+    const sidebar = document.createElement('div');
+    sidebar.setAttribute('role', 'complementary');
+    sidebar.textContent = 'Sponsored spoiler ad in right rail';
+    layout.append(main, sidebar);
+    document.body.append(layout);
+
+    await startContentEngine(ctx);
+
+    expect(layout.hasAttribute('data-lbh')).toBe(false);
+    expect(sidebar.hasAttribute('data-lbh')).toBe(false);
+    expect(feedPost.hasAttribute('data-lbh')).toBe(false);
+    expect(countHiddenContainers(document)).toBe(0);
+  });
+
+  it('flushes pending mutations via fallback timer when requestAnimationFrame never fires and cleans up handles on invalidation', async () => {
+    await fakeBrowser.storage.local.set({
+      rules: [makeRule({ id: 'r-raf-fallback', pattern: 'spoiler' })],
+      settings: { globalEnabled: true, hideMode: 'hide' } satisfies ExtensionSettings,
+    });
+
+    let nextRafId = 100;
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => {
+      nextRafId += 1;
+      return nextRafId;
+    });
+    const cancelRafSpy = vi.spyOn(window, 'cancelAnimationFrame');
+    const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
+
+    window.history.replaceState(null, '', '/search/posts/?q=spoiler');
+    await startContentEngine(ctx);
+
+    const post1 = createFeedPost('Async hydrated search spoiler');
+    document.body.append(post1);
+
+    await new Promise((resolve) => setTimeout(resolve, 160));
+
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+    expect(post1.getAttribute('data-lbh')).toBe('hidden');
+    expect(countHiddenContainers(document)).toBe(1);
+    expect(sendMessageSpy).toHaveBeenLastCalledWith({ type: 'UPDATE_COUNT', count: 1 });
+    expect(cancelRafSpy).toHaveBeenCalledWith(101);
+
+    const clearTimeoutCallsBefore = clearTimeoutSpy.mock.calls.length;
+    const post2 = createFeedPost('Cancelled before flush spoiler');
+    document.body.append(post2);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(rafSpy).toHaveBeenCalledTimes(2);
+    ctx.notifyInvalidated();
+
+    expect(cancelRafSpy).toHaveBeenCalledWith(102);
+    expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(clearTimeoutCallsBefore);
+
+    await new Promise((resolve) => setTimeout(resolve, 160));
+    expect(post2.hasAttribute('data-lbh')).toBe(false);
   });
 });

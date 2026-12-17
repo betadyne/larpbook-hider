@@ -4,9 +4,9 @@ const HIDDEN_SELECTOR = '[data-lbh="hidden"], [data-lbh="placeholder"], [data-lb
 const FEED_HIDDEN_SELECTOR = '[data-lbh="hidden"], [data-lbh="placeholder"]';
 
 function removeDirectUiNodes(container: Element): void {
-  const children = Array.from(container.children);
-  for (const child of children) {
-    if (child.hasAttribute('data-lbh-ui')) {
+  for (let i = container.children.length - 1; i >= 0; i -= 1) {
+    const child = container.children[i];
+    if (child?.hasAttribute('data-lbh-ui')) {
       child.remove();
     }
   }
@@ -94,7 +94,11 @@ export function updateFeedHideMode(
   getRevealHandler: (container: Element) => () => void,
 ): void {
   const containers = root.querySelectorAll(FEED_HIDDEN_SELECTOR);
-  for (const container of containers) {
+  for (let i = 0; i < containers.length; i += 1) {
+    const container = containers[i];
+    if (!container) {
+      continue;
+    }
     const match = hiddenMatches.get(container);
     if (match) {
       applyFeedHide(container, match, hideMode, hiddenMatches, getRevealHandler(container));
@@ -113,14 +117,27 @@ export function restoreContainer(
   return hadAttr;
 }
 
+export function findHiddenContainers(root: ParentNode): Element[] {
+  const nodes = root.querySelectorAll(HIDDEN_SELECTOR);
+  const result: Element[] = [];
+  for (let i = 0; i < nodes.length; i += 1) {
+    const node = nodes[i];
+    if (node) {
+      result.push(node);
+    }
+  }
+  return result;
+}
+
 export function restoreAllHidden(
   root: ParentNode,
   hiddenMatches: WeakMap<Element, MatchResult>,
 ): number {
-  const containers = root.querySelectorAll(HIDDEN_SELECTOR);
+  const containers = findHiddenContainers(root);
   let restored = 0;
-  for (const container of containers) {
-    if (restoreContainer(container, hiddenMatches)) {
+  for (let i = 0; i < containers.length; i += 1) {
+    const container = containers[i];
+    if (container && restoreContainer(container, hiddenMatches)) {
       restored += 1;
     }
   }

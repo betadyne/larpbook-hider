@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { countCodePoints } from '../matcher/normalizer';
 import { MAX_SCAN_CODE_POINTS } from '../types';
 import { computeTextSignature, extractPostText, getPostIdentityKey } from './extractor';
@@ -6,6 +6,10 @@ import { computeTextSignature, extractPostText, getPostIdentityKey } from './ext
 describe('DOM text extractor', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('prunes nested comment articles, forms, scripts, styles, and extension UI subtrees', () => {
@@ -143,5 +147,45 @@ describe('DOM text extractor', () => {
     const text = extractPostText(post);
     const sig = computeTextSignature(text);
     expect(getPostIdentityKey(post, text, sig)).toBe(`sig:${sig}:${text.slice(0, 48)}`);
+  });
+
+  it('canonicalizes permalinks and strips tracking params without iterating URLSearchParams (Firefox XrayWrapper)', () => {
+    const nonIterable = {} as unknown as ReturnType<URLSearchParams['entries']>;
+    vi.spyOn(URLSearchParams.prototype, 'entries').mockReturnValue(nonIterable);
+    vi.spyOn(URLSearchParams.prototype, 'keys').mockReturnValue(
+      {} as unknown as ReturnType<URLSearchParams['keys']>,
+    );
+    vi.spyOn(URLSearchParams.prototype, 'values').mockReturnValue(
+      {} as unknown as ReturnType<URLSearchParams['values']>,
+    );
+    vi.spyOn(URLSearchParams.prototype, Symbol.iterator).mockImplementation(() => {
+      throw new TypeError('searchParams iterator is not accessible across Xray wrapper');
+    });
+
+    const post1 = document.createElement('div');
+    post1.setAttribute('role', 'article');
+    const link1 = document.createElement('a');
+    link1.setAttribute(
+      'href',
+      '/photo/?fbid=12345&set=a.67890&__cft__[0]=abc&__tn__=EH-R&ref=share&mibextid=xyz&comment_id=999',
+    );
+    link1.textContent = '1h';
+    post1.append(link1);
+
+    const post2 = document.createElement('div');
+    post2.setAttribute('role', 'article');
+    const link2 = document.createElement('a');
+    link2.setAttribute(
+      'href',
+      '/photo/?fbid=12345&set=a.67890&__cft__%5B0%5D=different&ref[0]=feed',
+    );
+    link2.textContent = '1h';
+    post2.append(link2);
+
+    const key1 = getPostIdentityKey(post1, 'Photo post', 42);
+    const key2 = getPostIdentityKey(post2, 'Photo post', 42);
+
+    expect(key1).toBe('url:/photo/?fbid=12345&set=a.67890');
+    expect(key2).toBe(key1);
   });
 });

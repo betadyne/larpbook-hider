@@ -14,6 +14,7 @@ import {
   applyDirectOverlay,
   applyFeedHide,
   countHiddenContainers,
+  findHiddenContainers,
   restoreAllHidden,
   restoreContainer,
   updateFeedHideMode,
@@ -26,6 +27,7 @@ import {
 } from './scope';
 
 const MAX_TIMEOUT_MS = 2_147_483_647;
+const FLUSH_FALLBACK_MS = 100;
 
 function isGetCountMessage(value: unknown): value is PopupToContentMessage {
   return (
@@ -55,6 +57,25 @@ function extractLocationHref(event: Event): string {
 }
 
 export async function startContentEngine(ctx: ContentScriptContext): Promise<void> {
+  if (ctx.isInvalid) {
+    return;
+  }
+
+  const onMessage: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (
+    message,
+    _sender,
+    sendResponse,
+  ) => {
+    if (isGetCountMessage(message)) {
+      sendResponse({ count: countHiddenContainers(document) });
+    }
+    return undefined;
+  };
+  browser.runtime.onMessage.addListener(onMessage);
+  ctx.onInvalidated(() => {
+    browser.runtime.onMessage.removeListener(onMessage);
+  });
+
   const [initialRules, initialSettings] = await Promise.all([
     rulesItem.getValue(),
     settingsItem.getValue(),
@@ -67,7 +88,8 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
   let rules: MuteRule[] = initialRules;
   let settings: ExtensionSettings = initialSettings;
   let matcher = compileMatcher(rules);
-  let currentUrl = window.location.href;
+  let lastWindowHref = window.location.href;
+  let currentUrl = lastWindowHref;
 
   let processedSignatures = new WeakMap<Element, number>();
   const hiddenMatches = new WeakMap<Element, MatchResult>();
@@ -76,8 +98,20 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
   let lastEmittedCount = -1;
   let expiryTimerId: number | null = null;
   let rafId: number | null = null;
+  let flushTimerId: number | null = null;
   let needsCountReconcile = false;
   const pendingNodes = new Set<Element>();
+
+  const syncCurrentUrl = (): string => {
+    const liveHref = window.location.href;
+    if (liveHref !== lastWindowHref) {
+      lastWindowHref = liveHref;
+      currentUrl = liveHref;
+      processedSignatures = new WeakMap<Element, number>();
+      revealedPosts = new WeakMap<Element, string>();
+    }
+    return currentUrl;
+  };
 
   const reconcileCount = () => {
     if (ctx.isInvalid) {
@@ -109,7 +143,8 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       return;
     }
 
-    const scope = resolveElementScope(container, currentUrl);
+    const activeUrl = syncCurrentUrl();
+    const scope = resolveElementScope(container, activeUrl);
     if (scope === null) {
       restoreContainer(container, hiddenMatches);
       return;
@@ -151,13 +186,23 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
   };
 
   const scanAllContainers = () => {
+    const activeUrl = syncCurrentUrl();
     if (!settings.globalEnabled) {
       restoreAllHidden(document, hiddenMatches);
       reconcileCount();
       return;
     }
 
-    for (const container of findPostContainers(document)) {
+    const activeContainers = new Set(findPostContainers(document, activeUrl));
+    const currentlyHidden = findHiddenContainers(document);
+    for (let i = 0; i < currentlyHidden.length; i += 1) {
+      const hiddenEl = currentlyHidden[i];
+      if (hiddenEl && !activeContainers.has(hiddenEl)) {
+        restoreContainer(hiddenEl, hiddenMatches);
+      }
+    }
+
+    for (const container of activeContainers) {
       evaluateContainer(container);
     }
     reconcileCount();
@@ -199,13 +244,25 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
     }, delay);
   };
 
+  const cancelScheduledFlush = () => {
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (flushTimerId !== null) {
+      window.clearTimeout(flushTimerId);
+      flushTimerId = null;
+    }
+  };
+
   const flushPendingBatch = () => {
-    rafId = null;
+    cancelScheduledFlush();
     if (ctx.isInvalid) {
       pendingNodes.clear();
       return;
     }
 
+    const activeUrl = syncCurrentUrl();
     const batch = Array.from(pendingNodes);
     pendingNodes.clear();
     const hadRemovals = needsCountReconcile;
@@ -216,11 +273,11 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       if (!node.isConnected || isUiElement(node)) {
         continue;
       }
-      const enclosing = resolvePostContainer(node);
+      const enclosing = resolvePostContainer(node, activeUrl);
       if (enclosing !== null) {
         containers.add(enclosing);
       }
-      for (const childPost of findPostContainers(node)) {
+      for (const childPost of findPostContainers(node, activeUrl)) {
         containers.add(childPost);
       }
     }
@@ -234,13 +291,23 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
     }
   };
 
+  const scheduleFlush = () => {
+    if (rafId !== null || flushTimerId !== null) {
+      return;
+    }
+    flushTimerId = window.setTimeout(flushPendingBatch, FLUSH_FALLBACK_MS);
+    rafId = window.requestAnimationFrame(flushPendingBatch);
+  };
+
   const observer = new MutationObserver((mutations) => {
     if (ctx.isInvalid) {
       return;
     }
 
-    for (const mutation of mutations) {
-      if (isUiElement(mutation.target)) {
+    const activeUrl = syncCurrentUrl();
+    for (let i = 0; i < mutations.length; i += 1) {
+      const mutation = mutations[i];
+      if (!mutation || isUiElement(mutation.target)) {
         continue;
       }
 
@@ -259,15 +326,20 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
         continue;
       }
 
-      for (const removed of mutation.removedNodes) {
-        if (removedHiddenContainer(removed)) {
+      for (let j = 0; j < mutation.removedNodes.length; j += 1) {
+        const removed = mutation.removedNodes[j];
+        if (removed && removedHiddenContainer(removed)) {
           needsCountReconcile = true;
         }
       }
 
       let hasNonUiElementAddition = false;
       let hasTextAddition = false;
-      for (const added of mutation.addedNodes) {
+      for (let j = 0; j < mutation.addedNodes.length; j += 1) {
+        const added = mutation.addedNodes[j];
+        if (!added) {
+          continue;
+        }
         if (isElementNode(added) && !isUiElement(added)) {
           pendingNodes.add(added);
           hasNonUiElementAddition = true;
@@ -279,14 +351,14 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
       if (
         isElementNode(mutation.target) &&
         (hasTextAddition ||
-          (hasNonUiElementAddition && resolvePostContainer(mutation.target) !== null))
+          (hasNonUiElementAddition && resolvePostContainer(mutation.target, activeUrl) !== null))
       ) {
         pendingNodes.add(mutation.target);
       }
     }
 
-    if ((pendingNodes.size > 0 || needsCountReconcile) && rafId === null) {
-      rafId = window.requestAnimationFrame(flushPendingBatch);
+    if (pendingNodes.size > 0 || needsCountReconcile) {
+      scheduleFlush();
     }
   });
 
@@ -305,9 +377,14 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
   }
 
   ctx.addEventListener(window, 'wxt:locationchange', (event) => {
-    currentUrl = extractLocationHref(event);
+    const nextUrl = extractLocationHref(event);
+    const urlChanged = nextUrl !== currentUrl;
+    lastWindowHref = window.location.href;
+    currentUrl = nextUrl;
     processedSignatures = new WeakMap<Element, number>();
-    revealedPosts = new WeakMap<Element, string>();
+    if (urlChanged) {
+      revealedPosts = new WeakMap<Element, string>();
+    }
     scanAllContainers();
   });
 
@@ -347,28 +424,12 @@ export async function startContentEngine(ctx: ContentScriptContext): Promise<voi
     }
   });
 
-  const onMessage: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (
-    message,
-    _sender,
-    sendResponse,
-  ) => {
-    if (isGetCountMessage(message)) {
-      sendResponse({ count: countHiddenContainers(document) });
-    }
-    return undefined;
-  };
-  browser.runtime.onMessage.addListener(onMessage);
-
   ctx.onInvalidated(() => {
     observer.disconnect();
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    cancelScheduledFlush();
     clearExpiryTimer();
     unwatchRules();
     unwatchSettings();
-    browser.runtime.onMessage.removeListener(onMessage);
     pendingNodes.clear();
   });
 }

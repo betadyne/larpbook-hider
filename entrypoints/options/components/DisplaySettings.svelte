@@ -81,28 +81,14 @@
           <span class="text-[14px] font-semibold leading-none text-white">Complete Hide</span>
         </div>
 
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 220 92"
-          fill="none"
-          class="w-full rounded-[3px] bg-[#102246]"
-        >
-          <rect x="14" y="10" width="192" height="30" rx="2" fill="#1b3568" />
-          <rect x="24" y="18" width="76" height="5" rx="1" fill="#dce8ff" />
-          <rect x="24" y="28" width="140" height="4" rx="1" fill="#6e8bc2" />
-          <line
-            x1="14"
-            y1="46"
-            x2="206"
-            y2="46"
-            stroke="#9cc0ff"
-            stroke-width="1.5"
-            stroke-dasharray="4 3"
-          />
-          <rect x="14" y="52" width="192" height="30" rx="2" fill="#1b3568" />
-          <rect x="24" y="60" width="90" height="5" rx="1" fill="#dce8ff" />
-          <rect x="24" y="70" width="128" height="4" rx="1" fill="#6e8bc2" />
-        </svg>
+        <img
+          src="/previews/hide-mode-complete.webp"
+          alt="Preview of Complete Hide mode showing posts from John Doe and Jane Doe with the matching post removed between them"
+          width="757"
+          height="526"
+          decoding="async"
+          class="block aspect-[757/526] w-full rounded-[4px] border border-[#2a457c] bg-[#1c1c1d] object-cover"
+        />
 
         <p class="m-0 text-[12.5px] leading-relaxed text-[#b8cbeb]">
           Removes matching posts from the feed.
@@ -136,21 +122,14 @@
           <span class="text-[14px] font-semibold leading-none text-white">Placeholder Banner</span>
         </div>
 
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 220 92"
-          fill="none"
-          class="w-full rounded-[3px] bg-[#102246]"
-        >
-          <rect x="14" y="10" width="192" height="20" rx="2" fill="#1b3568" />
-          <rect x="24" y="18" width="92" height="4" rx="1" fill="#dce8ff" />
-          <rect x="14" y="36" width="192" height="20" rx="2" fill="#24427e" />
-          <rect x="22" y="44" width="118" height="4" rx="1" fill="#e3eeff" />
-          <rect x="166" y="40" width="32" height="12" rx="2" fill="#ffffff" />
-          <rect x="174" y="44.75" width="16" height="2.5" rx="1" fill="#162c58" />
-          <rect x="14" y="62" width="192" height="20" rx="2" fill="#1b3568" />
-          <rect x="24" y="70" width="84" height="4" rx="1" fill="#dce8ff" />
-        </svg>
+        <img
+          src="/previews/hide-mode-placeholder.webp"
+          alt="Preview of Placeholder Banner mode showing an inline banner with Post hidden matched spoiler and a Show button between John Doe and Jane Doe"
+          width="757"
+          height="526"
+          decoding="async"
+          class="block aspect-[757/526] w-full rounded-[4px] border border-[#2a457c] bg-[#1c1c1d] object-cover"
+        />
 
         <p class="m-0 text-[12.5px] leading-relaxed text-[#b8cbeb]">
           Replaces matching posts with an inline banner that names the matched rule and includes a

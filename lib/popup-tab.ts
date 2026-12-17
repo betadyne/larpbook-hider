@@ -19,7 +19,7 @@ export function isSupportedFacebookUrl(rawUrl: string | undefined): boolean {
       SUPPORTED_FACEBOOK_HOSTS.has(parsed.hostname)
     );
   } catch {
-    // Non-URL strings such as empty or browser-internal values are treated as unsupported.
+    // Treat empty or browser-internal non-URL strings as unsupported.
     return false;
   }
 }

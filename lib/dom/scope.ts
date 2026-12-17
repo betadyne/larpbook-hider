@@ -55,7 +55,7 @@ export function decodeQueryComponent(segment: string): string {
   try {
     return decodeURIComponent(segment.replace(/\+/g, ' '));
   } catch {
-    // Preserve malformed percent-encoded query segments safely.
+    // Keep malformed percent-encoded query segments as-is.
     return segment;
   }
 }
@@ -96,7 +96,7 @@ export function resolveUrlScope(rawUrl: string): ActiveMuteScope | null {
   try {
     parsed = new URL(rawUrl, 'https://www.facebook.com');
   } catch {
-    // Malformed URLs cannot be scoped reliably.
+    // Ignore malformed URLs.
     return null;
   }
 

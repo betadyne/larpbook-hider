@@ -173,7 +173,7 @@
     >
       <p class="text-[14px] font-semibold text-white">No mute rules yet</p>
       <p class="mt-1 text-[13px] text-[#b8cbeb]">
-        Add keywords, phrases, or regular expressions to hide matching Facebook posts automatically.
+        Add keywords, phrases, or regular expressions to hide matching Facebook posts.
       </p>
       <button
         type="button"

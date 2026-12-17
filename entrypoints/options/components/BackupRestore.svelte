@@ -185,10 +185,10 @@
       class="flex flex-col gap-4 rounded-[4px] bg-[#162c58] p-5 sm:flex-row sm:items-center sm:justify-between"
     >
       <p class="m-0 text-[13px] leading-relaxed text-[#b8cbeb]">
-        Download all {currentRuleCount === 1 ? '1 saved rule' : `${currentRuleCount} saved rules`}
+        Download {currentRuleCount === 1 ? '1 saved rule' : `${currentRuleCount} saved rules`}
         and your current feed hide mode (<span class="text-white"
           >{formatHideModeLabel(currentHideMode)}</span
-        >) as a versioned schema <span class="font-medium text-white">v{CURRENT_EXPORT_SCHEMA_VERSION}</span>
+        >) as a schema <span class="font-medium text-white">v{CURRENT_EXPORT_SCHEMA_VERSION}</span>
         JSON file.
       </p>
       <button
@@ -211,8 +211,8 @@
         Import JSON backup
       </h2>
       <p class="mt-1 text-[13px] text-[#b8cbeb]">
-        Files are validated atomically (max 1 MB, schema v{CURRENT_EXPORT_SCHEMA_VERSION}, up to
-        {MAX_RULES} rules and {MAX_REGEX_RULES} regex rules) before any data changes.
+        The extension checks the file before changing saved data. Limits: 1 MB max, schema
+        v{CURRENT_EXPORT_SCHEMA_VERSION}, {MAX_RULES} rules, {MAX_REGEX_RULES} regex rules.
       </p>
     </div>
 
@@ -241,8 +241,8 @@
           </p>
         {:else}
           <p id="lbh-import-file-feedback" class="text-[12px] text-[#b8cbeb]">
-            Invalid JSON, unsupported future schema versions, or unsafe regex patterns are rejected
-            without modifying your saved rules.
+            Invalid JSON, newer schema versions, or unsafe regex patterns fail without changing your
+            saved rules.
           </p>
         {/if}
       </div>
@@ -296,7 +296,7 @@
             />
             <span class="flex flex-col gap-0.5">
               <span class="text-[13px] font-semibold leading-[18px] text-white">
-                Merge (Default)
+                Merge (default)
               </span>
               <span class="text-[12px] leading-snug text-[#b8cbeb]">
                 Adds non-duplicate rules and keeps your local feed hide mode.
@@ -340,11 +340,11 @@
             Confirm replacing all existing rules
           </h3>
           <p class="mt-1 text-[12.5px] leading-relaxed">
-            This will overwrite your current
+            Overwrites your current
             {currentRuleCount === 1 ? '1 rule' : `${currentRuleCount} rules`} with
             {pendingBackup.payload.rules.length === 1
               ? '1 imported rule'
-              : `${pendingBackup.payload.rules.length} imported rules`}.{#if pendingBackup.payload.settings}{' '}Feed hide mode will also be set to
+              : `${pendingBackup.payload.rules.length} imported rules`}.{#if pendingBackup.payload.settings}{' '}Sets feed hide mode to
               {formatHideModeLabel(pendingBackup.payload.settings.hideMode)}.{/if}
           </p>
           <div class="mt-3 flex flex-wrap items-center justify-end gap-4">

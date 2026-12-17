@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Ultra-lightweight Facebook post filter by keywords, phrases, and regex.",
+  "description": "Hide Facebook posts matching keywords, phrases, or regex patterns.",
   "scripts": {
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox --mv3",

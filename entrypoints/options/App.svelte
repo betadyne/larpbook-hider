@@ -309,7 +309,7 @@
         onkeydown={handleTabKeydown}
         class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        Mute Rules ({counts.all})
+        Mute rules ({counts.all})
       </button>
       <button
         bind:this={displayTabEl}
@@ -323,7 +323,7 @@
         onkeydown={handleTabKeydown}
         class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        Display &amp; Behavior
+        Display &amp; behavior
       </button>
       <button
         bind:this={backupTabEl}
@@ -337,7 +337,7 @@
         onkeydown={handleTabKeydown}
         class="lbh-tab min-h-[42px] cursor-pointer bg-transparent px-0 py-3 text-[13.5px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
-        Backup &amp; Restore
+        Backup &amp; restore
       </button>
     </div>
   </nav>
@@ -378,7 +378,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 class="m-0 text-[12px] font-bold uppercase tracking-[0.08em] text-white">
-              Mute Rules
+              Mute rules
             </h2>
             <p class="mt-1 text-[13px] text-[#b8cbeb]">
               Hide Facebook posts matching any active keyword, phrase, or regex pattern.

@@ -180,7 +180,7 @@
         </p>
       {:else if isRegex}
         <p id="lbh-pattern-feedback" class="text-[12px] text-[#b8cbeb]">
-          Validated with JavaScript /u mode. Empty matches and unsafe backtracking are blocked.
+          Uses JavaScript /u mode. Blocks empty matches and unsafe backtracking.
         </p>
       {:else}
         <p id="lbh-pattern-feedback" class="text-[12px] text-[#b8cbeb]">
@@ -247,9 +247,9 @@
         </div>
         <p class="text-[11.5px] leading-snug text-[#b8cbeb]">
           {#if editingWasExpired && duration !== 'keep'}
-            Picking a new duration re-enables this expired rule immediately.
+            Picking a new duration re-enables this expired rule.
           {:else}
-            Expired rules stop matching immediately and stay listed under Expired.
+            Expired rules stop matching and stay listed under Expired.
           {/if}
         </p>
       </fieldset>

@@ -27,8 +27,7 @@
           {settings.globalEnabled ? 'Filtering active' : 'Filtering paused'}
         </div>
         <p class="mt-1 max-w-[58ch] text-[13px] leading-relaxed text-[#b8cbeb]">
-          Pause filtering temporarily without deleting saved rules. Hidden posts restore immediately
-          on open Facebook tabs.
+          Pause filtering without deleting saved rules. Hidden posts reappear on open Facebook tabs.
         </p>
       </div>
       <button
@@ -58,8 +57,8 @@
       Feed hide mode
     </legend>
     <p class="mt-1 text-[13px] text-[#b8cbeb]">
-      Choose how matching posts are hidden on Home Feed, Groups, and Search pages. Changes apply
-      live without reloading Facebook.
+      Choose how to hide matching posts on Home Feed, Groups, and Search pages. Changes apply
+      without reloading Facebook.
     </p>
 
     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -106,7 +105,7 @@
         </svg>
 
         <p class="m-0 text-[12.5px] leading-relaxed text-[#b8cbeb]">
-          Removes matching feed posts completely from view so your feed stays uninterrupted.
+          Removes matching posts from the feed.
         </p>
 
         <div class="mt-auto text-[11.5px] text-[#dce8ff]">
@@ -154,8 +153,8 @@
         </svg>
 
         <p class="m-0 text-[12.5px] leading-relaxed text-[#b8cbeb]">
-          Replaces matching posts with a compact inline banner showing the matched rule and a Show
-          button.
+          Replaces matching posts with an inline banner that names the matched rule and includes a
+          Show button.
         </p>
 
         <div class="mt-auto text-[11.5px] text-[#dce8ff]">
@@ -169,7 +168,7 @@
     </div>
 
     <p class="mt-4 text-[12.5px] leading-relaxed text-[#b8cbeb]">
-      Direct post links and tagged post modals always display a safe overlay card with a
+      Direct post links and tagged post modals show an overlay card with a
       <span class="font-medium text-white">See anyway</span> button.
     </p>
   </fieldset>

@@ -8,7 +8,7 @@ export default defineConfig({
   }),
   manifest: ({ browser }) => ({
     name: 'Larpbook Hider',
-    description: 'Ultra-lightweight Facebook post filter by keywords, phrases, and regex.',
+    description: 'Hide Facebook posts matching keywords, phrases, or regex patterns.',
     permissions: ['storage', 'alarms', 'activeTab'],
     ...(browser === 'firefox'
       ? {

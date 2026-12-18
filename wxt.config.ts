@@ -6,6 +6,9 @@ export default defineConfig({
   vite: () => ({
     plugins: [tailwindcss()],
   }),
+  zip: {
+    excludeSources: ['AGENTS.md', 'ARCHITECTURE.md', 'PRD.md', 'TASKS.md', 'docs/**'],
+  },
   manifest: ({ browser }) => ({
     name: 'Larpbook Hider',
     description: 'Hide Facebook posts matching keywords, phrases, or regex patterns.',

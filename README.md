@@ -24,13 +24,13 @@ Larpbook Hider is a Manifest V3 browser extension for Chromium-based browsers an
 
 ## Features
 
-- Filter posts by single words, multi-word phrases, punctuation such as `C++` and `#spoiler`, Unicode text, compound emojis, Facebook `<img alt>` emojis, or `/u` regular expressions.
-- Toggle Unicode-aware whole-word matching, case sensitivity, and regex mode. The regex editor validates `/u` syntax as you type and rejects empty, match-all, and unsafe ReDoS patterns.
-- Scope each rule to Home Feed, Groups, Search, or Direct / Tagged posts. Larpbook Hider skips group admin moderation queues, post composers, and nested comment replies.
-- Set mute durations to Forever, 24 Hours, 7 Days, or 30 Days. When a temporary rule expires, open Facebook tabs stop matching it and restore hidden posts without reloading. Expired rules stay under the Expired filter until you reactivate or clear them.
-- Apply rule changes without reloading Facebook. Adding a keyword, flipping the master switch, or changing the hide mode updates open Facebook tabs live.
-- Run up to 1,000 rules, including up to 50 regex rules, through an Aho-Corasick matcher. The content script reads semantic and ARIA attributes rather than obfuscated Facebook CSS classes and tracks DOM nodes with `WeakMap`.
-- Export rules and display settings to versioned JSON with schema version 1. Import backups in Merge mode or Replace mode with atomic validation.
+- Hide posts by single words, phrases, hashtags, emojis, or regex patterns.
+- Turn on whole-word matching, exact capitalization, or regex mode. The rule editor blocks broken or slow regex patterns before you save them.
+- Choose where each rule applies across Home Feed, Groups, Search, and Direct / Tagged posts. Larpbook Hider skips group moderation queues, the post composer, and comment replies.
+- Mute topics forever or for 24 hours, 7 days, or 30 days. When a timer runs out, hidden posts reappear without a page reload. Expired rules stay under the Expired filter until you turn them back on or clear them.
+- Open Facebook tabs update without a page reload when you add a keyword, pause the extension, or switch hide modes.
+- Keep up to 1,000 rules, including up to 50 regex rules, in a script under 15 KB. Everything stays in your browser with no sign-in and no tracking.
+- Back up your rules and settings to a JSON backup file, then restore them on another browser by merging with existing rules or replacing them.
 
 ## Hide modes
 
